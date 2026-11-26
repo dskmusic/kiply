@@ -1,5 +1,10 @@
 package com.dskmusic.kiply.ui.picker
 
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.filled.FolderOpen
 import android.Manifest
@@ -198,14 +203,30 @@ fun MediaPickerDialog(
     val visual = filter != PickFilter.AUDIO
     val wantAudio = filter == PickFilter.AUDIO || filter == PickFilter.ANY
     LaunchedEffect(Unit) {
-        withContext(Dispatchers.IO) {
+        // Variante Play: no se consulta la galería (haría falta un permiso de medios); se usa el selector de fotos del sistema.
+        if (!com.dskmusic.kiply.BuildConfig.PLAY_STORE) withContext(Dispatchers.IO) {
             if (visual) gallery = queryGallery(context, true, filter != PickFilter.IMAGES)
             if (wantAudio) audios = queryAudio(context)
         }
+        else if (wantAudio && audioPermission(context)) audios = withContext(Dispatchers.IO) { queryAudio(context) }
     }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     // Selector del sistema (otras apps / explorador de archivos); copia los archivos a la app y los devuelve.
     val systemPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) scope.launch {
+            val paths = uris.take(if (multi) uris.size else 1).mapNotNull { Importer.copyUri(context, it) }
+            if (paths.isNotEmpty()) { onDismiss(); onPicked(paths) }
+        }
+    }
+    // Variante Play: permiso de LEER AUDIO (la lista de canciones con su buscador); fotos y vídeos no piden permiso
+    var audioGranted by remember { mutableStateOf(com.dskmusic.kiply.BuildConfig.PLAY_STORE && audioPermission(context)) }
+    var playSection by remember { mutableStateOf("") }   // "" = las tres opciones; "audio" = lista de audio
+    val audioPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        audioGranted = ok
+        if (ok) scope.launch { audios = withContext(Dispatchers.IO) { queryAudio(context) } }
+    }
+    // Variante Play: selector de fotos y vídeos del sistema (sin permisos) y selector de audio
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
         if (uris.isNotEmpty()) scope.launch {
             val paths = uris.take(if (multi) uris.size else 1).mapNotNull { Importer.copyUri(context, it) }
             if (paths.isNotEmpty()) { onDismiss(); onPicked(paths) }
@@ -237,7 +258,32 @@ fun MediaPickerDialog(
                     }
                 }
                 when (tab) {
-                    0 -> {
+                    0 -> if (com.dskmusic.kiply.BuildConfig.PLAY_STORE) {
+                        val onlyAudio = filter == PickFilter.AUDIO
+                        if (playSection == "audio" || onlyAudio) Column(Modifier.fillMaxSize()) {
+                            if (!onlyAudio) Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                IconButton({ playSection = "" }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
+                                Text(stringResource(R.string.audio), style = MaterialTheme.typography.titleMedium)
+                            }
+                            // La lista (buscador + canciones) va en su propia columna: así el buscador no se mezcla con las filas
+                            // Al tocar una canción se añade al momento y el editor pregunta si entera o un tramo (como antes)
+                            if (audioGranted)
+                            Column(Modifier.weight(1f).fillMaxWidth()) { AudioList(audios, selected) { onDismiss(); onPicked(listOf(it.path)) } }
+                            else Column(Modifier.weight(1f).fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
+                                androidx.compose.material3.Button({ audioPerm.launch(audioPermissionName()) }) { Text(stringResource(R.string.play_audio_perm)) }
+                                Text(stringResource(R.string.play_audio_perm_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                                androidx.compose.material3.OutlinedButton({ systemPicker.launch(arrayOf("audio/*")) }) { Text(stringResource(R.string.play_pick_audio)) }
+                            }
+                        } else Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            // Tres opciones bien diferenciadas: fotos y vídeos, cámara y audio
+                            if (visual) PlayOption(Icons.Default.PhotoLibrary, R.string.play_pick_media, R.string.play_opt_media_d) {
+                                photoPicker.launch(androidx.activity.result.PickVisualMediaRequest(if (filter == PickFilter.IMAGES) ActivityResultContracts.PickVisualMedia.ImageOnly else ActivityResultContracts.PickVisualMedia.ImageAndVideo))
+                            }
+                            if (visual) PlayOption(Icons.Default.PhotoCamera, R.string.camera, R.string.play_opt_camera_d) { camera = true }
+                            if (wantAudio) PlayOption(Icons.Default.MusicNote, R.string.audio, R.string.play_opt_audio_d) { playSection = "audio" }
+                            Text(stringResource(R.string.play_pick_hint), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        }
+                    } else {
                         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             if (visual) FilterChip(section == 0, { section = 0 }, { Text(stringResource(R.string.gallery)) })
                             if (wantAudio) FilterChip(section == 1, { section = 1 }, { Text(stringResource(R.string.audio)) })
@@ -584,6 +630,32 @@ fun CameraDialog(onDismiss: () -> Unit, onCaptured: (String) -> Unit) {
                 )
                 IconButton({ if (recording == null) front = !front }) { Icon(Icons.Default.Cameraswitch, stringResource(R.string.switch_camera), tint = Color.White) }
             }
+        }
+    }
+}
+
+/** Nombre del permiso para leer audio: el de audio en Android 13+; el de almacenamiento (solo audio y archivos propios) antes. */
+private fun audioPermissionName(): String = if (android.os.Build.VERSION.SDK_INT >= 33) android.Manifest.permission.READ_MEDIA_AUDIO else android.Manifest.permission.READ_EXTERNAL_STORAGE
+
+private fun audioPermission(context: Context): Boolean =
+    androidx.core.content.ContextCompat.checkSelfPermission(context, audioPermissionName()) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+/** Una de las tres opciones de la variante Play al añadir medios: icono en círculo, título y una línea de explicación. */
+@Composable
+private fun PlayOption(icon: androidx.compose.ui.graphics.vector.ImageVector, title: Int, desc: Int, onClick: () -> Unit) {
+    androidx.compose.material3.Surface(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).clickable(onClick = onClick),
+        shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Box(Modifier.size(52.dp).background(MaterialTheme.colorScheme.primaryContainer, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+                Icon(icon, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

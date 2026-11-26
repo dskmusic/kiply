@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo para la variante "play" (Google Play): quita el acceso a todos los archivos. El selector del sistema, la cámara y la
+     exportación a la Galería (MediaStore) no necesitan ningún permiso de almacenamiento. Para deshacer: borrar esta carpeta. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:node="remove" />
+    <!-- Lista de audios del móvil dentro de la app (Android 13+: permiso de audio; antes: READ_EXTERNAL_STORAGE hasta la 12, ya declarado en el principal).
+         Fotos y vídeos NO piden permiso: se eligen con el selector del sistema. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <!-- Solo para publicar en la carpeta Películas en Android 8 y 9 (desde Android 10 no hace falta). -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28"
+        tools:node="replace"
+        tools:ignore="ScopedStorage" />
+</manifest>

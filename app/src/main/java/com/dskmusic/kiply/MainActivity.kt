@@ -1,5 +1,6 @@
 package com.dskmusic.kiply
 
+import com.dskmusic.kiply.BuildConfig
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -127,7 +128,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun hasStorageAccess(): Boolean =
-        if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager()
+        if (BuildConfig.PLAY_STORE) true   // variante Google Play: no se pide el acceso a todos los archivos
+        else if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager()
         else ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 
     @Composable
@@ -170,13 +172,11 @@ class MainActivity : AppCompatActivity() {
 
         val nav = rememberNavController()
         val settings = container.settings.value
-        // Primera ejecución: tutorial. Si el sistema mató la app con un proyecto abierto, se restaura.
+        // Primera ejecución: tutorial; después, siempre Inicio.
         val start = remember { if (!settings.tutorialSeen) "tutorial" else "home" }
         val pending by incoming.collectAsState()
-        LaunchedEffect(Unit) {
-            val open = container.settings.value.openProjectId
-            if (start == "home" && open.isNotEmpty() && pending.isEmpty() && container.projects.load(open) != null) nav.navigate("editor/$open")
-        }
+        // Kiply siempre arranca en Inicio: no se reabre el último proyecto aunque la app se cerrara con uno abierto.
+        LaunchedEffect(Unit) { container.settings.update { it.copy(openProjectId = "", openPositionUs = 0) } }
         LaunchedEffect(pending) {
             if (pending.isNotEmpty() && nav.currentDestination?.route != "home") nav.popBackStack("home", inclusive = false)
         }

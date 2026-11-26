@@ -243,8 +243,8 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onTutorial: () -
                         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             for (r in listOf(480, 720, 1080, 1440, 2160)) FilterChip(s.export.shortSide == r, { upd { it.copy(export = it.export.copy(shortSide = r)) } }, { Text(if (r == 2160) "4K" else r.toString() + "p") })
                         }
-                        Label(stringResource(R.string.destination))
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (!com.dskmusic.kiply.BuildConfig.PLAY_STORE) Label(stringResource(R.string.destination))
+                        if (!com.dskmusic.kiply.BuildConfig.PLAY_STORE) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text((com.dskmusic.kiply.data.Storage.custom(s.exportDir) ?: com.dskmusic.kiply.data.Storage.root).path, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                             TextButton({ folder = true }) { Text(stringResource(R.string.change)) }
                         }

@@ -314,8 +314,8 @@ fun ExportDialog(
                         OutlinedTextField(s.fileName, { s = s.copy(fileName = it) }, Modifier.fillMaxWidth().padding(horizontal = 12.dp), singleLine = true,
                             label = { Text(stringResource(R.string.file_name)) }, placeholder = { Text(project.name.ifBlank { "Kiply" }) }, suffix = { Text("." + s.extension) })
                         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(outDir, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-                            TextButton({ folder = true }) { Text(stringResource(R.string.change)) }
+                            Text(if (com.dskmusic.kiply.BuildConfig.PLAY_STORE) stringResource(R.string.play_export_to) else outDir, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                            if (!com.dskmusic.kiply.BuildConfig.PLAY_STORE) TextButton({ folder = true }) { Text(stringResource(R.string.change)) }
                         }
                         }
                     }

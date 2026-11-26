@@ -51,6 +51,8 @@ class KiplyApp : Application(), SingletonImageLoader.Factory {
         ErrorLog.init(this)
         Fonts.init(this)
         Thumbs.init(this)
+        com.dskmusic.kiply.data.Storage.init(this)
+        com.dskmusic.kiply.data.Storage.cleanOldExports()
         Waveforms.init(this)
         container = AppContainer(this)
     }

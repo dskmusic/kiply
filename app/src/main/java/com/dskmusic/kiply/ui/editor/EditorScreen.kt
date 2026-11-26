@@ -1,7 +1,5 @@
 package com.dskmusic.kiply.ui.editor
 
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.combinedClickable
@@ -423,12 +421,8 @@ fun EditorScreen(container: AppContainer, projectId: String, onExit: () -> Unit,
                             Timeline(vm, p, Modifier.fillMaxWidth().weight(1f), addKind)
                         }
                     }
-                    Surface(Modifier.animateContentSize(androidx.compose.animation.core.tween(180)), color = MaterialTheme.colorScheme.surfaceContainer) {
-                        androidx.compose.animation.AnimatedContent(
-                            targetState = tool.isEmpty(),
-                            transitionSpec = { (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(180)) { it / 5 }) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(100)) },
-                            label = "toolsPanel",
-                        ) { isTools -> if (isTools) toolbarRow() else panel(Modifier.fillMaxWidth().heightIn(max = if (simple) minOf(maxH * 0.5f, 440.dp) else minOf(maxH * 0.4f, 340.dp))) }
+                    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+                        if (tool.isEmpty()) toolbarRow() else panel(Modifier.fillMaxWidth().heightIn(max = if (simple) minOf(maxH * 0.5f, 440.dp) else minOf(maxH * 0.4f, 340.dp)))
                     }
                 }
             }
@@ -463,8 +457,12 @@ fun EditorScreen(container: AppContainer, projectId: String, onExit: () -> Unit,
                 onDismiss = { pick = null },
                 onPicked = { paths -> pick = null; r.onPicked(paths) },
             )
-            PickKind.FILE -> FileBrowserDialog(stringResource(R.string.choose_file), r.exts, r.multi, onDismiss = { pick = null }) { paths -> pick = null; r.onPicked(paths) }
-            PickKind.FOLDER -> FileBrowserDialog(stringResource(R.string.choose_folder), folderMode = true, onDismiss = { pick = null }) { paths -> pick = null; r.onPicked(paths) }
+            PickKind.FILE ->
+                if (com.dskmusic.kiply.BuildConfig.PLAY_STORE) com.dskmusic.kiply.ui.picker.SystemFilePicker(r.exts, r.multi, onDismiss = { pick = null }) { paths -> pick = null; r.onPicked(paths) }
+                else FileBrowserDialog(stringResource(R.string.choose_file), r.exts, r.multi, onDismiss = { pick = null }) { paths -> pick = null; r.onPicked(paths) }
+            PickKind.FOLDER ->
+                if (com.dskmusic.kiply.BuildConfig.PLAY_STORE) androidx.compose.runtime.LaunchedEffect(Unit) { pick = null }   // sin carpetas elegidas en la variante Play
+                else FileBrowserDialog(stringResource(R.string.choose_folder), folderMode = true, onDismiss = { pick = null }) { paths -> pick = null; r.onPicked(paths) }
         }
     }
     fadeAsk?.let { from -> project?.let { p -> FadeDialog(vm, p, from) { fadeAsk = null } } }

@@ -1,5 +1,6 @@
 package com.dskmusic.kiply.ui
 
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -301,10 +302,16 @@ fun HomeScreen(
                             IconButton({ opening = true }) { Icon(Icons.Default.FolderOpen, stringResource(R.string.open_kiply)) }
                             IconButton(onSettings) { Icon(Icons.Default.Settings, stringResource(R.string.settings)) }
                         }
-                        Button({ creating = true }, Modifier.fillMaxWidth().padding(top = 16.dp).height(72.dp), shape = RoundedCornerShape(36.dp)) {
-                            Icon(Icons.Default.Add, null, Modifier.size(30.dp))
-                            Spacer(Modifier.width(10.dp))
-                            Text(stringResource(R.string.new_video), style = MaterialTheme.typography.headlineSmall)
+                        Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Button({ creating = true }, Modifier.weight(3f).height(72.dp), shape = RoundedCornerShape(36.dp)) {
+                                Icon(Icons.Default.Add, null, Modifier.size(30.dp))
+                                Spacer(Modifier.width(10.dp))
+                                Text(stringResource(R.string.new_video), style = MaterialTheme.typography.headlineSmall, maxLines = 1)
+                            }
+                            // Herramientas rápidas (siempre visibles, en los dos modos): un botón pequeño con su icono
+                            androidx.compose.material3.FilledTonalButton({ showTools = true }, Modifier.weight(1f).height(72.dp), shape = RoundedCornerShape(36.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
+                                Icon(Icons.Default.Build, stringResource(R.string.quick_tools), Modifier.size(28.dp))
+                            }
                         }
                         Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                             for ((ic, lab, act) in listOf(Triple(Icons.Default.PhotoCamera, R.string.camera, { camera = true }), Triple(Icons.Default.AutoAwesome, R.string.as_title, { assistant = true }))) {
@@ -313,20 +320,6 @@ fun HomeScreen(
                                         Icon(ic, null, Modifier.size(26.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(lab), style = MaterialTheme.typography.titleMedium)
                                     }
                                 }
-                            }
-                        }
-                        // Las herramientas rápidas son una sola llamada de lado a lado (con Kip); la lista está en su propia pantalla.
-                        if (settings.proMode) Surface(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable { showTools = true },
-                            shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer,
-                        ) {
-                            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                com.dskmusic.kiply.mascot.MascotView(com.dskmusic.kiply.mascot.MascotPose.TOOLS, Modifier.size(56.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(stringResource(R.string.quick_tools), style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                                    Text(stringResource(R.string.quick_tools_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
-                                }
-                                Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = MaterialTheme.colorScheme.primary)
                             }
                         }
                     }
@@ -424,27 +417,41 @@ fun HomeScreen(
         }
     }
 
-    // Lista de herramientas rápidas (pantalla propia)
+    // Herramientas rápidas (pantalla propia): una tarjeta por herramienta, con su icono en un círculo de color
     if (showTools) androidx.compose.ui.window.Dialog(onDismissRequest = { showTools = false }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 12.dp)) {
-                Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 12.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton({ showTools = false }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
                     Text(stringResource(R.string.quick_tools), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    com.dskmusic.kiply.mascot.MascotView(com.dskmusic.kiply.mascot.MascotPose.TOOLS, Modifier.size(56.dp))
                 }
-                androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 24.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = 2) {
-                    for (t in tools) Surface(
-                        Modifier.weight(1f).height(72.dp).clip(RoundedCornerShape(16.dp)).clickable { showTools = false; quickProject = null; quick = t },
-                        shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer,
-                    ) {
-                        Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Icon(t.icon, null, Modifier.size(26.dp), tint = MaterialTheme.colorScheme.primary)
-                            Column(Modifier.weight(1f)) {
-                                Text(stringResource(t.label), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                                Text(stringResource(t.desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    // Cabecera con Kip
+                    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)) {
+                        Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 16.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            com.dskmusic.kiply.mascot.MascotView(com.dskmusic.kiply.mascot.MascotPose.TOOLS, Modifier.size(84.dp))
+                            Text(stringResource(R.string.quick_tools_hint), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    val palette = listOf(0xFFB066FF, 0xFFFF4FA3, 0xFF19D3C5, 0xFFFFB02E, 0xFF3DA5FF, 0xFFFF7A59)
+                    androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(14.dp), maxItemsInEachRow = 2) {
+                        for ((i, t) in tools.withIndex()) {
+                            val accent = Color(palette[i % palette.size])
+                            Surface(
+                                Modifier.weight(1f).height(148.dp).clip(RoundedCornerShape(24.dp)).clickable { showTools = false; quickProject = null; quick = t },
+                                shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainer,
+                            ) {
+                                Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Box(Modifier.size(44.dp).background(accent.copy(alpha = 0.18f), androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+                                        Icon(t.icon, null, Modifier.size(24.dp), tint = accent)
+                                    }
+                                    Text(stringResource(t.label), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                    Text(stringResource(t.desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                }
                             }
                         }
+                        // Si el número es impar, una casilla vacía mantiene el ancho de la última tarjeta
+                        if (tools.size % 2 == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             }
@@ -478,7 +485,11 @@ fun HomeScreen(
             }
         }
     }
-    if (opening) FileBrowserDialog(stringResource(R.string.open_kiply), exts = setOf("kiply"), onDismiss = { opening = false }) { files ->
+    if (opening && com.dskmusic.kiply.BuildConfig.PLAY_STORE) com.dskmusic.kiply.ui.picker.SystemFilePicker(setOf("kiply"), false, onDismiss = { opening = false }) { files ->
+        opening = false
+        files.firstOrNull()?.let { f -> importProject(f) }
+    }
+    if (opening && !com.dskmusic.kiply.BuildConfig.PLAY_STORE) FileBrowserDialog(stringResource(R.string.open_kiply), exts = setOf("kiply"), onDismiss = { opening = false }) { files ->
         files.firstOrNull()?.let { f -> importProject(f) }
     }
     // Paso 1: elegir el archivo. El selector llama a onDismiss y después a onPicked, así que la herramienta se
@@ -586,7 +597,7 @@ private fun ProjectCard(container: AppContainer, info: ProjectInfo, onOpen: (Str
                     val ok = p != null && container.projects.exportKiply(p, dest, includeMedia)
                     working = false
                     dialog = ""
-                    if (!ok) onError(context.getString(R.string.err_generic)) else if (share) shareFile(context, dest, "application/octet-stream") else onError(context.getString(R.string.saved_to, dest.path))
+                    if (!ok) onError(context.getString(R.string.err_generic)) else if (share || com.dskmusic.kiply.BuildConfig.PLAY_STORE) shareFile(context, dest, "application/octet-stream") else onError(context.getString(R.string.saved_to, dest.path))
                 }
             }
             AlertDialog(

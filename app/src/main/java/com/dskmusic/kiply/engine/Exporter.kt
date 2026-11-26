@@ -404,6 +404,11 @@ class Exporter(context: Context) {
             }
             tempFile = null
             MediaScannerConnection.scanFile(app, arrayOf(out.absolutePath), null, null)
+            // Variante Google Play: copia a la Galería (Películas/Kiply, etc.); el archivo original sirve para abrir y compartir.
+            if (com.dskmusic.kiply.BuildConfig.PLAY_STORE) {
+                MediaPublisher.publish(app, out)
+                File(out.parentFile, out.nameWithoutExtension + "_cover.jpg").takeIf { it.exists() }?.let { MediaPublisher.publish(app, it) }
+            }
             _state.value = _state.value.copy(status = ExportStatus.DONE, progress = 1f, etaMs = 0, output = out.absolutePath, warning = warn, phase = "")
         } catch (e: Throwable) {
             ErrorLog.log("Export/finish", e)

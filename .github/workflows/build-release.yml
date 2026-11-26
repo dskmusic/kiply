@@ -1,7 +1,7 @@
 name: Build release APK
 
 # Se lanza a mano desde GitHub → Actions → "Build release APK" → Run workflow.
-# Compila el APK firmado con tu keystore (secretos del repositorio), SIN claves de API (en la nube no existe
+# Compila la variante "play" (la misma que la de Google Play: sin acceso a todos los archivos y sin claves de API) firmada con tu keystore (secretos del repositorio), SIN claves de API (en la nube no existe
 # local.properties), y lo publica como Release con el nombre fijo "Kiply.apk" para que la web siempre baje la última.
 
 on:
@@ -62,11 +62,11 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew assembleRelease -PversionName=${{ steps.ver.outputs.name }} --no-daemon
+        run: ./gradlew assemblePlay -PversionName=${{ steps.ver.outputs.name }} --no-daemon
 
       - name: Preparar el APK (nombre fijo)
         run: |
-          APK=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
+          APK=$(ls app/build/outputs/apk/play/*.apk | head -n 1)
           cp "$APK" Kiply.apk
           ls -lh Kiply.apk
 

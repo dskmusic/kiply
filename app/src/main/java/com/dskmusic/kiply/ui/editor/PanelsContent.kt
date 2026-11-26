@@ -418,7 +418,7 @@ fun SubtitlesPanel(vm: EditorViewModel, project: Project, pick: (PickRequest) ->
                 val dir = com.dskmusic.kiply.data.Storage.subtitles().apply { mkdirs() }
                 val f = File(dir, (project.name.ifBlank { "Kiply" }).replace(Regex("[\\\\/:*?\"<>|]"), "_") + ".srt")
                 f.writeText(toSrt(project))
-                vm.toast(vm.str(R.string.saved_to, f.path))
+                if (com.dskmusic.kiply.BuildConfig.PLAY_STORE) com.dskmusic.kiply.ui.shareFile(context, f, "text/plain") else vm.toast(vm.str(R.string.saved_to, f.path))
             } catch (e: Throwable) { ErrorLog.log("SRT", e); vm.toast(vm.str(R.string.err_generic)) }
         }
     }

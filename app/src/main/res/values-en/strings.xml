@@ -1633,4 +1633,13 @@
     <string name="exp_normal_d">1080p · great for sharing</string>
     <string name="exp_high">High</string>
     <string name="exp_high_d">1440p · sharper, bigger file</string>
+    <string name="play_pick_media">Choose photos and videos</string>
+    <string name="play_pick_audio">Choose audio</string>
+    <string name="play_pick_hint">Your phone\'s picker opens: Kiply only gets the files you choose.</string>
+    <string name="play_export_to">Saved to your Gallery, in the Kiply folder.</string>
+    <string name="play_audio_perm">Search your phone\'s music</string>
+    <string name="play_audio_perm_hint">So you can search your songs without leaving Kiply. It only reads audio, nothing else: photos and videos are chosen with the system picker.</string>
+    <string name="play_opt_media_d">Pick from your gallery with the phone picker</string>
+    <string name="play_opt_camera_d">Record a video or take a photo now</string>
+    <string name="play_opt_audio_d">Search songs and sounds on your phone</string>
 </resources>

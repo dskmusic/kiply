@@ -49,6 +49,8 @@ android {
         buildConfigField("String", "KEY_JAMENDO", "\"${apiKey("jamendo")}\"")
         buildConfigField("String", "KEY_FREESOUND", "\"${apiKey("freesound")}\"")
         // true si esta compilación lleva alguna clave integrada (compilación local con local.properties): Ajustes la oculta y no la muestra nunca.
+        // true solo en la variante "play" (Google Play): sin permiso de todos los archivos, con el selector del sistema y MediaStore.
+        buildConfigField("boolean", "PLAY_STORE", "false")
         buildConfigField("boolean", "HAS_BUILTIN_KEYS", listOf("pixabay", "pexels", "unsplash", "wallhaven", "coverr", "giphy", "klipy", "jamendo", "freesound").any { apiKey(it).isNotEmpty() }.toString())
     }
 
@@ -81,6 +83,17 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+        }
+        // (Va DESPUÉS de release: initWith copia lo que release ya tiene configurado.)
+        // Variante para Google Play (bundlePlay): como release, mismo paquete y firma, pero sin el permiso de todos los archivos
+        // (ver src/play/AndroidManifest.xml) y SIN claves de API integradas (nunca se suben las personales a una tienda pública).
+        // Para deshacerla: borrar este bloque, la carpeta app/src/play y las ramas "if (BuildConfig.PLAY_STORE)" del código.
+        create("play") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            buildConfigField("boolean", "PLAY_STORE", "true")
+            listOf("PIXABAY", "PEXELS", "UNSPLASH", "WALLHAVEN", "COVERR", "GIPHY", "KLIPY", "JAMENDO", "FREESOUND").forEach { buildConfigField("String", "KEY_$it", "\"\"") }
+            buildConfigField("boolean", "HAS_BUILTIN_KEYS", "false")
         }
     }
 

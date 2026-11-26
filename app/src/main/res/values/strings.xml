@@ -1633,4 +1633,13 @@
     <string name="exp_normal_d">1080p · lo mejor para compartir</string>
     <string name="exp_high">Alta</string>
     <string name="exp_high_d">1440p · más nítido, pesa más</string>
+    <string name="play_pick_media">Elegir fotos y vídeos</string>
+    <string name="play_pick_audio">Elegir audio</string>
+    <string name="play_pick_hint">Se abre el selector de tu móvil: a Kiply solo llegan los archivos que elijas.</string>
+    <string name="play_export_to">Se guarda en tu Galería, en la carpeta Kiply.</string>
+    <string name="play_audio_perm">Buscar en la música del móvil</string>
+    <string name="play_audio_perm_hint">Así puedes buscar tus canciones sin salir de Kiply. Solo lee audio, nada más: fotos y vídeos se eligen con el selector del sistema.</string>
+    <string name="play_opt_media_d">Elige de la galería con el selector de tu móvil</string>
+    <string name="play_opt_camera_d">Graba un vídeo o haz una foto ahora</string>
+    <string name="play_opt_audio_d">Busca canciones y sonidos de tu móvil</string>
 </resources>
