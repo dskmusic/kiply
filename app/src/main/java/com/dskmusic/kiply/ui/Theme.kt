@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.graphics.ColorUtils
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.font.Font
@@ -63,10 +64,10 @@ fun kiplyScheme(accent: Int, dark: Boolean, oled: Boolean): ColorScheme {
             surfaceVariant = hsl(h, n, if (oled) 0.13f else 0.19f), onSurfaceVariant = hsl(h, n, 0.82f),
             surfaceDim = bg, surfaceBright = hsl(h, n, 0.22f),
             surfaceContainerLowest = if (oled) Color.Black else hsl(h, n, 0.045f),
-            surfaceContainerLow = hsl(h, n, if (oled) 0.035f else 0.09f),
-            surfaceContainer = hsl(h, n, if (oled) 0.055f else 0.11f),
-            surfaceContainerHigh = hsl(h, n, if (oled) 0.085f else 0.145f),
-            surfaceContainerHighest = hsl(h, n, if (oled) 0.12f else 0.185f),
+            surfaceContainerLow = hsl(h, n, if (oled) 0.035f else 0.085f),
+            surfaceContainer = hsl(h, n, if (oled) 0.06f else 0.12f),
+            surfaceContainerHigh = hsl(h, n, if (oled) 0.095f else 0.16f),
+            surfaceContainerHighest = hsl(h, n, if (oled) 0.135f else 0.205f),
             outline = hsl(h, n, 0.58f), outlineVariant = hsl(h, n, 0.28f),
             inverseSurface = hsl(h, n, 0.9f), inverseOnSurface = hsl(h, n, 0.15f), inversePrimary = hsl(h, s, 0.4f),
         )
@@ -112,12 +113,14 @@ private val KiplyFont = FontFamily(
 )
 
 private val KiplyTypography: Typography = Typography().let { b ->
+    // Pocos tamaños y pesos: título (20/16/14), cuerpo (15/14/12) y etiquetas (13/12/11).
+    fun st(t: androidx.compose.ui.text.TextStyle, size: Float, w: FontWeight) = t.copy(fontFamily = KiplyFont, fontSize = size.sp, lineHeight = (size * 1.35f).sp, fontWeight = w)
     Typography(
-        displayLarge = b.displayLarge.copy(fontFamily = KiplyFont), displayMedium = b.displayMedium.copy(fontFamily = KiplyFont), displaySmall = b.displaySmall.copy(fontFamily = KiplyFont),
-        headlineLarge = b.headlineLarge.copy(fontFamily = KiplyFont), headlineMedium = b.headlineMedium.copy(fontFamily = KiplyFont), headlineSmall = b.headlineSmall.copy(fontFamily = KiplyFont),
-        titleLarge = b.titleLarge.copy(fontFamily = KiplyFont, fontWeight = FontWeight.Bold), titleMedium = b.titleMedium.copy(fontFamily = KiplyFont, fontWeight = FontWeight.Bold), titleSmall = b.titleSmall.copy(fontFamily = KiplyFont, fontWeight = FontWeight.Bold),
-        bodyLarge = b.bodyLarge.copy(fontFamily = KiplyFont, fontWeight = FontWeight.Medium), bodyMedium = b.bodyMedium.copy(fontFamily = KiplyFont, fontWeight = FontWeight.Medium), bodySmall = b.bodySmall.copy(fontFamily = KiplyFont, fontWeight = FontWeight.Medium),
-        labelLarge = b.labelLarge.copy(fontFamily = KiplyFont, fontWeight = FontWeight.Bold), labelMedium = b.labelMedium.copy(fontFamily = KiplyFont, fontWeight = FontWeight.SemiBold), labelSmall = b.labelSmall.copy(fontFamily = KiplyFont, fontWeight = FontWeight.SemiBold),
+        displayLarge = st(b.displayLarge, 40f, FontWeight.Bold), displayMedium = st(b.displayMedium, 34f, FontWeight.Bold), displaySmall = st(b.displaySmall, 28f, FontWeight.Bold),
+        headlineLarge = st(b.headlineLarge, 28f, FontWeight.Bold), headlineMedium = st(b.headlineMedium, 24f, FontWeight.Bold), headlineSmall = st(b.headlineSmall, 20f, FontWeight.Bold),
+        titleLarge = st(b.titleLarge, 20f, FontWeight.Bold), titleMedium = st(b.titleMedium, 16f, FontWeight.Bold), titleSmall = st(b.titleSmall, 14f, FontWeight.Bold),
+        bodyLarge = st(b.bodyLarge, 15f, FontWeight.Medium), bodyMedium = st(b.bodyMedium, 14f, FontWeight.Medium), bodySmall = st(b.bodySmall, 12f, FontWeight.Medium),
+        labelLarge = st(b.labelLarge, 13f, FontWeight.Bold), labelMedium = st(b.labelMedium, 12f, FontWeight.SemiBold), labelSmall = st(b.labelSmall, 11f, FontWeight.SemiBold),
     )
 }
 

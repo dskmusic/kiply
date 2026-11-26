@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -82,6 +83,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -152,10 +154,12 @@ fun HomeScreen(
     var sort by remember { mutableIntStateOf(0) }
     var creating by remember { mutableStateOf(false) }
     var showAll by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { try { container.projects.refreshThumbs() } catch (e: Throwable) { ErrorLog.log("Home/thumbs", e) } }
     var opening by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var quick by remember { mutableStateOf<QuickTool?>(null) }
+    var showTools by remember { mutableStateOf(false) }
     var quickProject by remember { mutableStateOf<Project?>(null) }
     var quickTool by remember { mutableStateOf<QuickTool?>(null) }
     var pickOriginal by remember { mutableStateOf<String?>(null) }
@@ -200,6 +204,26 @@ fun HomeScreen(
     val seed by com.dskmusic.kiply.engine.DemoSeeder.state.collectAsState()
     LaunchedEffect(seed) { if (seed == com.dskmusic.kiply.engine.DemoSeeder.State.DONE) reload++ }
 
+    fun startTemplate(t: com.dskmusic.kiply.engine.VideoTemplate) {
+        if (busy) return
+        busy = true
+        scope.launch {
+            try {
+                val es = context.resources.configuration.locales[0].language == "es"
+                val p = com.dskmusic.kiply.engine.VideoTemplates.build(context, t, es)
+                val saved = container.projects.save(p, updateThumb = true)
+                busy = false
+                onOpen(saved.id)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                busy = false
+                throw e
+            } catch (e: Throwable) {
+                ErrorLog.log("Template", e)
+                busy = false
+                error = context.getString(R.string.demo_error)
+            }
+        }
+    }
     fun createAndOpen(p: Project) {
         scope.launch { val saved = container.projects.save(p, updateThumb = true); onOpen(saved.id) }
     }
@@ -291,27 +315,25 @@ fun HomeScreen(
                                 }
                             }
                         }
-                        if (settings.proMode) SectionTitle(stringResource(R.string.quick_tools), Modifier.padding(start = 0.dp))
-                        // Dos por fila: icono, nombre completo y una línea que explica para qué sirve cada herramienta.
-                        androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), maxItemsInEachRow = 2) {
-                            for (t in if (settings.proMode) tools else emptyList()) Surface(
-                                Modifier.weight(1f).height(68.dp).clip(RoundedCornerShape(12.dp)).clickable { quickProject = null; quick = t },
-                                shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainer,
-                            ) {
-                                Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    Icon(t.icon, null, Modifier.size(26.dp), tint = MaterialTheme.colorScheme.primary)
-                                    Column(Modifier.weight(1f)) {
-                                        Text(stringResource(t.label), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                                        Text(stringResource(t.desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                                    }
+                        // Las herramientas rápidas son una sola llamada de lado a lado (con Kip); la lista está en su propia pantalla.
+                        if (settings.proMode) Surface(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable { showTools = true },
+                            shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer,
+                        ) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                com.dskmusic.kiply.mascot.MascotView(com.dskmusic.kiply.mascot.MascotPose.TOOLS, Modifier.size(56.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(stringResource(R.string.quick_tools), style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                                    Text(stringResource(R.string.quick_tools_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
                                 }
+                                Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = MaterialTheme.colorScheme.primary)
                             }
                         }
                     }
                 }
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.projects_title), Modifier.weight(1f).padding(start = 4.dp), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Row(Modifier.fillMaxWidth().padding(top = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.projects_title), Modifier.weight(1f).padding(start = 4.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         // Siempre visible: desde el gestor se llega a la papelera aunque no quede ningún proyecto.
                         TextButton({ showAll = true }) { Text(stringResource(R.string.view_all)) }
                     }
@@ -330,27 +352,18 @@ fun HomeScreen(
                         Text(stringResource(R.string.no_projects_hint), Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }
-                else item(span = { GridItemSpan(maxLineSpan) }) {
-                    // Los tres más recientes con desplazamiento horizontal y, al final, la tarjeta que abre todos los proyectos.
-                    val recent = (projects ?: emptyList()).sortedByDescending { it.modifiedAt }.take(3)
-                    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(recent, key = { it.id }) { info ->
-                            Box(Modifier.width(170.dp)) { ProjectCard(container, info, onOpen, onChanged = { reload++ }, onError = { error = it }, thumbAspect = 1.3f, onRename = { renaming = it }) }
-                        }
-                        item {
-                            // Misma altura que las tarjetas: miniatura (170 / 1,3) + fila del nombre (48). El hueco con el botón
-                            // flotante lo da el margen inferior de la rejilla (96 dp).
-                            Column(
-                                Modifier.width(130.dp).height(179.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainer).clickable { showAll = true },
-                                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-                            ) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(32.dp), tint = MaterialTheme.colorScheme.primary)
-                                Text(stringResource(R.string.view_all), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleSmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                                Text(stringResource(R.string.projects_count, projects?.size ?: 0), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
+                else {
+                    // "Sigue donde lo dejaste": el último proyecto en grande y los siguientes en cuadrícula de dos columnas.
+                    val recent = (projects ?: emptyList()).sortedByDescending { it.modifiedAt }.take(5)
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        ProjectCard(container, recent.first(), onOpen, onChanged = { reload++ }, onError = { error = it }, thumbAspect = 1.9f, onRename = { renaming = it })
+                    }
+                    items(recent.drop(1), key = { it.id }) { info ->
+                        ProjectCard(container, info, onOpen, onChanged = { reload++ }, onError = { error = it }, thumbAspect = 1.3f, onRename = { renaming = it })
                     }
                 }
+                // Ideas: plantillas de vídeo ya montadas; se cambian las fotos y vídeos con "Sustituir".
+                item(span = { GridItemSpan(maxLineSpan) }) { IdeasRow(::startTemplate) }
                 // Con proyectos ya creados, Kip duerme debajo de la lista (se despierta si la tocas).
                 if (!projects.isNullOrEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { SleepingKip() }
             }
@@ -406,6 +419,33 @@ fun HomeScreen(
                     items(shown, key = { it.id }) { info -> ProjectCard(container, info, { showAll = false; onOpen(it) }, onChanged = { reload++ }, onError = { error = it }) }
                     item(span = { GridItemSpan(maxLineSpan) }) { SleepingKip() }
                 }
+                }
+            }
+        }
+    }
+
+    // Lista de herramientas rápidas (pantalla propia)
+    if (showTools) androidx.compose.ui.window.Dialog(onDismissRequest = { showTools = false }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 12.dp)) {
+                Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton({ showTools = false }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
+                    Text(stringResource(R.string.quick_tools), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    com.dskmusic.kiply.mascot.MascotView(com.dskmusic.kiply.mascot.MascotPose.TOOLS, Modifier.size(56.dp))
+                }
+                androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 24.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = 2) {
+                    for (t in tools) Surface(
+                        Modifier.weight(1f).height(72.dp).clip(RoundedCornerShape(16.dp)).clickable { showTools = false; quickProject = null; quick = t },
+                        shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer,
+                    ) {
+                        Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Icon(t.icon, null, Modifier.size(26.dp), tint = MaterialTheme.colorScheme.primary)
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(t.label), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                Text(stringResource(t.desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -492,7 +532,7 @@ private fun ProjectCard(container: AppContainer, info: ProjectInfo, onOpen: (Str
     // Nombre que se ve en la tarjeta: cambia al instante al renombrar, sin esperar a que se relea la lista.
     var shownName by remember(info.id, info.name) { mutableStateOf(info.name) }
     val thumb = container.projects.thumbFile(info.id)
-    Column(Modifier.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainer).clickable {
+    Column(Modifier.clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainer).clickable {
         if (info.isTemplate) scope.launch { container.projects.duplicate(info.id, "")?.let { copy -> container.projects.save(copy.copy(isTemplate = false, name = info.name)); onOpen(copy.id) } } else onOpen(info.id)
     }) {
         Box(Modifier.fillMaxWidth().aspectRatio(thumbAspect).background(Color(0xFF15151C))) {
@@ -504,10 +544,10 @@ private fun ProjectCard(container: AppContainer, info: ProjectInfo, onOpen: (Str
         Row(Modifier.padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
                 Text(shownName.ifBlank { stringResource(R.string.untitled) }, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                Text(DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(info.modifiedAt)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(info.modifiedAt)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
             }
             Box {
-                IconButton({ menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.more)) }
+                IconButton({ menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.more), Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)) }
                 DropdownMenu(menu, { menu = false }) {
                     DropdownMenuItem({ Text(stringResource(R.string.rename)) }, { menu = false; if (onRename != null) onRename(info.copy(name = shownName)) else dialog = "rename" })
                     DropdownMenuItem({ Text(stringResource(R.string.duplicate)) }, { menu = false; scope.launch { container.projects.duplicate(info.id, context.getString(R.string.copy_suffix)); onChanged() } })
@@ -626,6 +666,33 @@ private fun SleepingKip() {
     Box(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp), contentAlignment = Alignment.Center) {
         Box(Modifier.size(72.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
             com.dskmusic.kiply.mascot.MascotView(com.dskmusic.kiply.mascot.MascotPose.SLEEP, Modifier.size(80.dp), interactive = true)
+        }
+    }
+}
+
+/** Carrusel "Ideas para empezar": plantillas de vídeo con huecos para tus fotos. */
+@Composable
+private fun IdeasRow(onPick: (com.dskmusic.kiply.engine.VideoTemplate) -> Unit) {
+    val es = LocalContext.current.resources.configuration.locales[0].language == "es"
+    Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {
+        Text(stringResource(R.string.ideas_title), Modifier.padding(start = 4.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.ideas_hint), Modifier.padding(start = 4.dp, bottom = 10.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(com.dskmusic.kiply.engine.VideoTemplates.all, key = { it.id }) { t -> TemplateCard(t, es) { onPick(t) } }
+        }
+    }
+}
+
+@Composable
+private fun TemplateCard(t: com.dskmusic.kiply.engine.VideoTemplate, es: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.width(132.dp).height(176.dp).clip(RoundedCornerShape(22.dp))
+            .background(androidx.compose.ui.graphics.Brush.linearGradient(t.cover.map { Color(it.toInt()) }))
+            .clickable(onClick = onClick),
+    ) {
+        Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Text(t.emoji, fontSize = 44.sp)
+            Text(t.name(es), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }

@@ -527,6 +527,8 @@ data class Project(
     val karaokeColor: Int = 0,
     /** Proyecto de demostración: al abrirlo el editor avisa de que puede haber cortes en la reproducción y aconseja exportarlo. */
     val demo: Boolean = false,
+    /** Proyecto creado desde una plantilla de vídeo: al abrirlo se explica cómo sustituir las fotos y vídeos (una sola vez). */
+    val templateHint: Boolean = false,
     /** Fundido desde / a negro de todo el vídeo, por encima de todas las capas (0 = sin fundido). */
     val fadeInUs: Long = 0,
     val fadeOutUs: Long = 0,

@@ -116,26 +116,27 @@ fun PreciseSlider(
     trailing: @Composable (() -> Unit)? = null,
 ) {
     var editing by remember { mutableStateOf(false) }
-    Column(modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
-        Row(
-            Modifier.fillMaxWidth().combinedClickable(onClick = {}, onDoubleClick = { onChange(default); onFinished() }),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (trailing != null) trailing()
-            Text(
-                format(value),
-                style = MaterialTheme.typography.labelLarge,
-                color = if (value != default) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { editing = true }.padding(horizontal = 8.dp, vertical = 4.dp),
-            )
-        }
+    // Una sola fila: nombre (ancho fijo, con puntos suspensivos), deslizador y valor. Doble toque: valor por defecto.
+    Row(
+        modifier.fillMaxWidth().padding(horizontal = 12.dp).combinedClickable(onClick = {}, onDoubleClick = { onChange(default); onFinished() }),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.width(92.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
         Slider(
             value = value.coerceIn(range.start, range.endInclusive),
             onValueChange = onChange,
             valueRange = range,
             onValueChangeFinished = onFinished,
-            modifier = Modifier.height(36.dp),
+            modifier = Modifier.weight(1f).height(36.dp),
+        )
+        if (trailing != null) trailing()
+        Text(
+            format(value),
+            style = MaterialTheme.typography.labelLarge,
+            color = if (value != default) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = androidx.compose.ui.text.style.TextAlign.End,
+            maxLines = 1,
+            modifier = Modifier.width(56.dp).clip(RoundedCornerShape(6.dp)).clickable { editing = true }.padding(horizontal = 4.dp, vertical = 4.dp),
         )
     }
     if (editing) {
@@ -205,10 +206,12 @@ fun <T> ChipRow(items: List<T>, selected: T?, label: @Composable (T) -> String, 
 /** Botón de herramienta: icono con etiqueta debajo. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-fun ToolButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, selected: Boolean = false, enabled: Boolean = true, twoLines: Boolean = false, onClick: () -> Unit) {
+fun ToolButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, selected: Boolean = false, enabled: Boolean = true, twoLines: Boolean = false, accent: Color = Color.Unspecified, onClick: () -> Unit) {
     val color = when {
         !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
         selected -> MaterialTheme.colorScheme.primary
+        // matiz sutil por familia de herramientas (mezcla con el color normal)
+        accent != Color.Unspecified -> androidx.compose.ui.graphics.lerp(LocalContentColor.current, accent, 0.45f)
         else -> LocalContentColor.current
     }
     var tip by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }

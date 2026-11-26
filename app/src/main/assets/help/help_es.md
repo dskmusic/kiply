@@ -25,6 +25,16 @@
 
 En la pantalla de inicio, al lado del botón **Vídeo mágico**, tienes **Cámara**: haces fotos o grabas un vídeo y se añade solo.
 
+## Ideas: plantillas de vídeo
+
+En la pantalla de inicio, debajo de tus proyectos, están las **Ideas para empezar**: plantillas de vídeo ya montadas, con transiciones, textos, pegatinas y música.
+
+1. Toca una idea y se abre un proyecto nuevo.
+2. Para poner **tus fotos y vídeos**, toca el elemento de la línea de tiempo y pulsa **Sustituir**.
+3. Para cambiar un texto, tócalo dos veces.
+
+Todo lo demás se queda como está.
+
 ---
 
 # {icon:AutoAwesome} 2. Vídeo mágico
@@ -165,6 +175,7 @@ Con el modo Pro salen más herramientas (fotogramas clave, capas, color completo
 - **Tema**: claro, oscuro o el del móvil, y el **color** que más te guste.
 - **Idioma**: español o inglés.
 - **Modo Pro**: más herramientas.
+- **Vista del editor:** puedes activar o desactivar la *vista simplificada* (un panel por pantalla), la *barra rápida* sobre el vídeo y las *tarjetas grandes* de fuentes, filtros y animaciones.
 - **Claves de API**: para buscar GIFs, fotos y música en Internet. Si usas la versión de GitHub necesitas poner tus propias claves (son gratis); un adulto te puede ayudar. Algunos servicios (Openverse y NASA) no necesitan clave.
 
 > Los recursos de Internet tienen siempre un **filtro seguro** puesto y no se puede quitar.

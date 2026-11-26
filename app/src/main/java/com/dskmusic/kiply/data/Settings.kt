@@ -28,6 +28,14 @@ data class AppSettings(
     val tutorialSeen: Boolean = false,
     /** Modo Pro: desbloquea fotogramas clave, capas, color completo, etc. El modo Fácil es el predeterminado. */
     val proMode: Boolean = false,
+    /** Con un panel abierto se oculta la línea de tiempo (un panel por pantalla). */
+    val simpleView: Boolean = true,
+    /** Barra flotante sobre el vídeo con dividir, duplicar y borrar cuando hay un clip seleccionado. */
+    val quickClipBar: Boolean = true,
+    /** Tarjetas grandes (con vista previa) en fuentes, filtros y animaciones. */
+    val bigTiles: Boolean = true,
+    /** Consejos de Kip ya vistos (id de la herramienta). */
+    val tipsSeen: Set<String> = emptySet(),
     // Edición
     val defAspectW: Int = 9,
     val defAspectH: Int = 16,

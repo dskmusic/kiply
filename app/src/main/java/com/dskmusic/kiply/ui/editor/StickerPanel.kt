@@ -154,7 +154,7 @@ fun StickersPanel(vm: EditorViewModel, selected: Clip?, pick: (PickRequest) -> U
     // FlowRow: con etiquetas largas la fila no cabe y se cortaría fuera de la pantalla.
     val tabs = buildList {
         add(R.string.stk_tab_kiply); add(R.string.emoji); add(R.string.stk_tab_gifs)
-        if (pro) add(R.string.shapes)
+        add(R.string.shapes)   // las formas están en los dos modos
     }
     FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         for ((i, r) in tabs.withIndex()) FilterChip(tab == i, { tab = i }, { Text(stringResource(r)) })

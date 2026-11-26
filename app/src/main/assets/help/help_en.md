@@ -25,6 +25,16 @@ Hi! I'm **Kip** and I'll show you how to make awesome videos. Everything is expl
 
 On the home screen, next to the **Magic video** button, there is **Camera**: take photos or record a video and it is added automatically.
 
+## Ideas: video templates
+
+On the home screen, below your projects, you will find **Ideas to start**: ready-made video templates with transitions, text, stickers and music.
+
+1. Tap an idea and a new project opens.
+2. To use **your photos and videos**, select the element on the timeline and tap **Replace**.
+3. To change a text, double tap it.
+
+Everything else stays as it is.
+
 ---
 
 # {icon:AutoAwesome} 2. Magic video
@@ -165,6 +175,7 @@ Pro mode shows more tools (keyframes, layers, full color, masks…) and the anim
 - **Theme**: light, dark or your phone's, and the **color** you like best.
 - **Language**: Spanish or English.
 - **Pro mode**: more tools.
+- **Editor view:** you can turn on or off the *simple view* (one panel per screen), the *quick bar* over the video and the *big cards* for fonts, filters and animations.
 - **API keys**: to search GIFs, photos and music online. With the GitHub version you need to add your own keys (they are free); a grown-up can help you. Some services (Openverse and NASA) need no key.
 
 > Online resources always have a **safe filter** on and it can't be turned off.

@@ -34,6 +34,7 @@ A **native** Android video editor made for 10–14 year olds (and anyone who wan
 - 🎀 **Stickers first**: emojis, Kiply's own pack (faces, hearts, animals…), online GIFs and your images; drag, rotate, animate and follow **a path drawn with your finger**.
 - ✨ **Animated text templates** (neon, comic, meme, gaming…) with free fonts.
 - 🪄 **Magic video**: pick photos, a style (Kawaii, Meme, Dance, Vlog, Pets, Friends, Before & after, DIY…) and music; Kiply cuts the video to the beat.
+- 🎬 **Ideas**: 15 ready-made video templates (birthday, best friends, pet, dance, kawaii, meme, trip…) with transitions, text, stickers and music. Swap in your own photos with **Replace**.
 - 🎞️ Multitrack timeline, transitions, filters, effects, music, voice-over and background export (MP4 and GIF).
 - 🔎 **Online import** with an **always-on safe filter**: Pexels, Pixabay, Unsplash, Coverr, GIPHY, KLIPY, Jamendo, Freesound, Openverse and NASA.
 - 🐱 **Kip**, the cat mascot, drawn in code (she reacts when you tap her!).
