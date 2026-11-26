@@ -36,6 +36,8 @@ montar vídeos sin complicaciones). Sin cuentas, sin anuncios, sin analítica: t
 - ✨ **Plantillas de texto animadas** (neón, cómic, meme, gaming…) con fuentes libres.
 - 🪄 **Vídeo mágico**: elige fotos, un estilo (Kawaii, Meme, Baile, Vlog, Mascotas, Amigas, Antes y después, DIY…) y una música; Kiply monta el vídeo al ritmo.
 - 🎬 **Ideas**: 25 plantillas de vídeo ya montadas (cumpleaños, Navidad, Halloween, amigas, mascota, baile, kawaii, meme, viaje…) con transiciones, textos, pegatinas y música. Cambia las fotos por las tuyas con **Sustituir**.
+- 🧬 **Morph**: elige 2 fotos o más y se transforman una en otra de verdad (ojos, nariz y boca se mueven para encajar, no es un simple fundido). Las caras se detectan solas en tu móvil o pones los puntos tú. Zoom lento e ida y vuelta opcionales.
+- 📖 **Guía integrada** con buscador e índice (el botón **?**), escrita para quien empieza.
 - 🎞️ Línea de tiempo multipista, transiciones, filtros, efectos, música, narración y exportación en segundo plano (MP4 y GIF).
 - 🔎 **Importar online** con **filtro seguro siempre activo**: Pexels, Pixabay, Unsplash, Coverr, GIPHY, KLIPY, Jamendo, Freesound, Openverse y NASA.
 - 🐱 **Kip**, la gatita mascota, dibujada por código (¡reacciona cuando la tocas!).

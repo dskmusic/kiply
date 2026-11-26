@@ -1642,4 +1642,23 @@
     <string name="play_opt_media_d">Pick from your gallery with the phone picker</string>
     <string name="play_opt_camera_d">Record a video or take a photo now</string>
     <string name="play_opt_audio_d">Search songs and sounds on your phone</string>
+    <string name="tool_morph">Morph</string>
+    <string name="morph_title">Morph %1$d photos</string>
+    <string name="morph_desc">The photos turn into each other! Eyes, nose and mouth move to match. Works best with faces looking at the camera.</string>
+    <string name="morph_zoom">Slow zoom</string>
+    <string name="morph_ping">Back and forth</string>
+    <string name="morph_create">Create</string>
+    <string name="busy_morph">Making the morph…</string>
+    <string name="hist_morph">Add morph</string>
+    <string name="hist_morph_edit">Edit morph</string>
+    <string name="morph_need2">Pick at least 2 photos</string>
+    <string name="morph_nofaces">I can\'t find a face in some photos, so it will be a plain crossfade. Place the points yourself or use front-facing faces.</string>
+    <string name="morph_edit">Edit morph</string>
+    <string name="morph_done">Done</string>
+    <string name="morph_photo">Photo %1$d</string>
+    <string name="morph_mode_points">Points</string>
+    <string name="morph_mode_frame">Framing</string>
+    <string name="morph_hint_points">Tap to put a point on every photo, then drag it on each photo to the same spot (eye on eye). Long-press a point to delete it. Your points: %1$d</string>
+    <string name="morph_hint_frame">Pinch, rotate and drag to frame this photo.</string>
+    <string name="morph_hold">Pause on each photo (steps)</string>
 </resources>

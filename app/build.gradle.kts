@@ -191,6 +191,8 @@ dependencies {
     implementation(libs.coil.video)
     implementation(libs.coil.network.okhttp)
     implementation(libs.okhttp)
+    // Morph: puntos de la cara (modelo face_landmarker.task en assets, todo en el movil).
+    implementation(libs.mediapipe.tasks.vision)
 
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
