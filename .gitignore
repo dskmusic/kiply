@@ -72,4 +72,9 @@ desktop.ini
 #    notas_personales.txt
 #    *.psd
 # =====================================================================================
+*.bat
+*.py
+PLAN.md
+PREPARAR_GITHUB.md
+PROMPT_Kiply.md
 
