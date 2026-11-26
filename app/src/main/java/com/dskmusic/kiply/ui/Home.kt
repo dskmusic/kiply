@@ -354,7 +354,7 @@ fun HomeScreen(
                 }
                 else {
                     // "Sigue donde lo dejaste": el último proyecto en grande y los siguientes en cuadrícula de dos columnas.
-                    val recent = (projects ?: emptyList()).sortedByDescending { it.modifiedAt }.take(5)
+                    val recent = (projects ?: emptyList()).sortedByDescending { it.modifiedAt }.take(3)
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         ProjectCard(container, recent.first(), onOpen, onChanged = { reload++ }, onError = { error = it }, thumbAspect = 1.9f, onRename = { renaming = it })
                     }
@@ -660,12 +660,23 @@ private fun AnimatedLogo(modifier: Modifier = Modifier) {
     }
 }
 
-/** Kip durmiendo (toca para despertarla: reacciona al azar de varias maneras). */
+/** Kip durmiendo (toca para despertarla: reacciona al azar de varias maneras) y, debajo, la atribución. */
 @Composable
 private fun SleepingKip() {
-    Box(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp), contentAlignment = Alignment.Center) {
+    val context = LocalContext.current
+    Column(Modifier.fillMaxWidth().padding(top = 40.dp, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(72.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
             com.dskmusic.kiply.mascot.MascotView(com.dskmusic.kiply.mascot.MascotPose.SLEEP, Modifier.size(80.dp), interactive = true)
+        }
+        // Misma atribución que en Ajustes
+        Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Text("Made with ❤️ by ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                "DSK", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                modifier = Modifier.clickable {
+                    try { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(DSK_URL)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Throwable) { ErrorLog.log("Link", e) }
+                },
+            )
         }
     }
 }

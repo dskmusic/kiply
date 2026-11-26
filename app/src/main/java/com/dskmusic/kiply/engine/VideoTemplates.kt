@@ -67,6 +67,11 @@ object VideoTemplates {
     private val PEACH = listOf(0xFFFFB6A3, 0xFFFF8FB1)
     private val LIME = listOf(0xFFB7F34D, 0xFF19D3C5)
     private val CANDY = listOf(0xFFFF5FA2, 0xFFFFC1E3)
+    private val XMAS = listOf(0xFF1B7F4B, 0xFFC62828)
+    private val ICE = listOf(0xFF7FD6FF, 0xFFB388FF)
+    private val SPOOKY = listOf(0xFFFF7A1A, 0xFF2B1B3D)
+    private val ROSE = listOf(0xFFFF5C8A, 0xFFFF2D55)
+    private val FOREST = listOf(0xFF4CD9A0, 0xFFB7F34D)
 
     private fun slot(beats: Int, c: List<Long>, texts: List<TText> = emptyList(), st: List<TSticker> = emptyList(), fx: String? = null) = TScene(beats, c, true, texts, st, fx)
     private fun card(beats: Int, c: List<Long>, texts: List<TText> = emptyList(), st: List<TSticker> = emptyList(), fx: String? = null) = TScene(beats, c, false, texts, st, fx)
@@ -173,6 +178,73 @@ object VideoTemplates {
             slot(7, MINT, listOf(TText("trend_caption", "qué lugar", "what a place", y = 0.3f))),
             slot(7, SUN, st = listOf(s("🧳", -0.3f, -0.34f, 0.15f, "wobble"))),
             slot(7, LILAC, listOf(TText("trend_nofilter"))),
+        )),
+        VideoTemplate("navidad", "Navidad", "Christmas", "🎄", XMAS, 108, "music_cute", listOf("circle_open", "fade", "slide_left"), listOf(
+            card(4, XMAS, listOf(TText("outro_xmas", y = -0.1f)), listOf(s("🎄", 0f, 0.22f, 0.3f, "wobble"), s("⭐", -0.3f, -0.34f, 0.14f, "breathe"), s("❄️", 0.3f, -0.34f, 0.14f, "float", 1f)), "sparkles"),
+            slot(7, XMAS, st = listOf(s("🎁", 0.3f, -0.34f, 0.15f, "wobble"))),
+            slot(7, ICE, listOf(TText("trend_caption", "en familia", "with family", y = 0.3f)), listOf(s("☃️", -0.3f, -0.34f, 0.15f, "float"))),
+            slot(7, XMAS, st = listOf(s("🔔", 0.3f, -0.34f, 0.15f, "wobble")), fx = "sparkles"),
+            slot(7, ICE, listOf(TText("cute_love", "feliz Navidad 💗", "merry Christmas 💗", y = 0.28f))),
+        )),
+        VideoTemplate("halloween", "Halloween", "Halloween", "🎃", SPOOKY, 136, "music_dance", listOf("zoom_blur", "whip", "bounce"), listOf(
+            card(4, SPOOKY, listOf(TText("trend_noway", "¡BU!", "BOO!")), listOf(s("🎃", -0.25f, 0.25f, 0.26f, "wobble"), s("👻", 0.25f, 0.25f, 0.26f, "float", 1f)), "lens_flare"),
+            slot(6, SPOOKY, st = listOf(s("🦇", 0.3f, -0.34f, 0.15f, "float"))),
+            slot(6, NAVY, listOf(TText("trend_caption", "¡qué susto!", "so spooky!", y = 0.3f))),
+            slot(6, SPOOKY, st = listOf(s("🕸️", -0.3f, -0.34f, 0.15f, "breathe"))),
+            slot(6, NAVY, fx = "sparkles"),
+            card(4, SPOOKY, listOf(TText("trend_plot", "¡TRUCO O TRATO!", "TRICK OR TREAT!")), listOf(s("🍬", 0f, 0.25f, 0.24f, "wobble")), "confetti"),
+        )),
+        VideoTemplate("sanvalentin", "San Valentín", "Valentine's", "💌", ROSE, 108, "music_cute", listOf("circle_open", "fade", "bounce"), listOf(
+            card(4, ROSE, listOf(TText("cute_love", y = -0.1f)), listOf(s("💌", 0f, 0.22f, 0.3f, "heartbeat")), "sparkles"),
+            slot(7, ROSE, st = listOf(s("💖", 0.3f, -0.34f, 0.15f, "heartbeat"))),
+            slot(7, CANDY, listOf(TText("trend_caption", "mi persona favorita", "my favorite person", y = 0.3f))),
+            slot(7, PINK, st = listOf(s("🌹", -0.3f, -0.34f, 0.15f, "float"))),
+            slot(7, ROSE, listOf(TText("cute_hug", y = 0.28f)), fx = "sparkles"),
+        )),
+        VideoTemplate("cole", "Vuelta al cole", "Back to school", "🎒", AQUA, 124, "demo_music", listOf("slide_left", "bounce", "circle_open"), listOf(
+            card(4, AQUA, listOf(TText("trend_main", "vuelta al cole 🎒", "back to school 🎒", y = -0.1f)), listOf(s("📚", 0f, 0.22f, 0.28f, "wobble"))),
+            slot(7, AQUA, st = listOf(s("✏️", 0.3f, -0.34f, 0.15f, "wobble"))),
+            slot(7, SUN, listOf(TText("trend_caption", "mi clase", "my class", y = 0.3f))),
+            slot(7, LIME, st = listOf(s("🎨", -0.3f, -0.34f, 0.15f, "float"))),
+            slot(7, PINK, listOf(TText("trend_rate"))),
+        )),
+        VideoTemplate("deporte", "Deporte", "Sports", "⚽", LIME, 136, "music_dance", listOf("zoom_blur", "whip", "spin"), listOf(
+            card(4, NAVY, listOf(TText("trend_noway", "¡A POR ELLO!", "LET'S GO!")), listOf(s("⚽", -0.25f, 0.25f, 0.26f, "hop"), s("🏀", 0.25f, 0.25f, 0.26f, "hop", 1f)), "lens_flare"),
+            slot(6, LIME), slot(6, AQUA, fx = "sparkles"), slot(6, CORAL), slot(6, LIME, listOf(TText("trend_lol", "¡GOL!", "GOAL!"))),
+            card(4, NAVY, listOf(TText("trend_rank", "GG", "GG")), listOf(s("🏆", 0f, 0.25f, 0.24f, "wobble")), "confetti"),
+        )),
+        VideoTemplate("pijama", "Fiesta de pijamas", "Pajama party", "🌙", NAVY, 92, "music_chill", listOf("fade", "circle_open"), listOf(
+            card(4, NAVY, listOf(TText("cute_sleepy", y = -0.1f)), listOf(s("🌙", -0.3f, 0.25f, 0.22f, "float"), s("🧸", 0.3f, 0.25f, 0.22f, "wobble", 1f))),
+            slot(7, NAVY, st = listOf(s("⭐", 0.3f, -0.34f, 0.15f, "breathe"))),
+            slot(7, LILAC, listOf(TText("trend_caption", "noche de peli", "movie night", y = 0.3f)), listOf(s("🍿", -0.3f, -0.34f, 0.15f, "wobble"))),
+            slot(7, NAVY, st = listOf(s("💤", 0.3f, -0.34f, 0.15f, "float"))),
+            slot(7, PINK, listOf(TText("cute_love", "buenas noches 💗", "good night 💗", y = 0.28f)), fx = "sparkles"),
+        )),
+        VideoTemplate("foodie", "Foodie", "Foodie", "🍕", CORAL, 124, "demo_music", listOf("slide_left", "bounce", "circle_open"), listOf(
+            card(4, CORAL, listOf(TText("cute_donut", y = -0.1f)), listOf(s("🍕", -0.25f, 0.25f, 0.24f, "wobble"), s("🍩", 0.25f, 0.25f, 0.24f, "hop", 1f))),
+            slot(7, CORAL, st = listOf(s("🍔", 0.3f, -0.34f, 0.15f, "wobble"))),
+            slot(7, SUN, listOf(TText("trend_caption", "¡qué rico!", "so yummy!", y = 0.3f))),
+            slot(7, PEACH, st = listOf(s("🍓", -0.3f, -0.34f, 0.15f, "hop"))),
+            slot(7, CORAL, listOf(TText("trend_rate"))),
+        )),
+        VideoTemplate("naturaleza", "Naturaleza", "Nature", "🌿", FOREST, 92, "music_chill", listOf("fade", "circle_open", "slide_left"), listOf(
+            card(4, FOREST, listOf(TText("trend_aesthetic")), listOf(s("🌿", -0.3f, 0.28f, 0.2f, "float"), s("🦋", 0.3f, 0.28f, 0.2f, "float", 1f))),
+            slot(7, FOREST, st = listOf(s("🌸", 0.3f, -0.34f, 0.15f, "float"))),
+            slot(7, MINT, listOf(TText("trend_vibes", y = 0.28f))),
+            slot(7, LIME, st = listOf(s("🌞", -0.3f, -0.34f, 0.15f, "breathe"))),
+            slot(7, FOREST, listOf(TText("trend_nofilter")), fx = "sparkles"),
+        )),
+        VideoTemplate("gracias", "Gracias", "Thank you", "🎁", PEACH, 108, "music_cute", listOf("circle_open", "fade", "bounce"), listOf(
+            card(4, PEACH, listOf(TText("cute_hug", "gracias 💗", "thank you 💗", y = -0.1f)), listOf(s("🎁", 0f, 0.22f, 0.3f, "wobble")), "sparkles"),
+            slot(7, PEACH, st = listOf(s("💐", 0.3f, -0.34f, 0.15f, "float"))),
+            slot(7, PINK, listOf(TText("trend_caption", "por todo", "for everything", y = 0.3f))),
+            slot(7, LILAC, st = listOf(s("✨", -0.3f, -0.34f, 0.14f, "breathe"))),
+            slot(7, PEACH, listOf(TText("cute_love")), fx = "sparkles"),
+        )),
+        VideoTemplate("glowup", "Glow up", "Glow up", "✨", LILAC, 124, "demo_music", listOf("zoom_blur", "circle_open", "whip"), listOf(
+            card(4, LILAC, listOf(TText("trend_slay", "GLOW UP ✨", "GLOW UP ✨")), listOf(s("💅", -0.28f, 0.25f, 0.22f, "wobble"), s("💄", 0.28f, 0.25f, 0.22f, "wobble", 1f)), "sparkles"),
+            slot(6, LILAC), slot(6, PINK, fx = "sparkles"), slot(6, CANDY), slot(6, LILAC, listOf(TText("trend_fit"))),
+            card(4, PINK, listOf(TText("trend_rank", "10/10", "10/10")), listOf(s("🤩", 0f, 0.25f, 0.26f, "wobble")), "confetti"),
         )),
     )
 
