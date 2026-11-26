@@ -1016,7 +1016,7 @@ object AutoEdit {
 
 
     /** Tramos con voz de un tramo de vídeo, por energía (sin modelos de IA). */
-    private fun voiceRanges(path: String, fromUs: Long, toUs: Long): List<Pair<Long, Long>> =
+    private suspend fun voiceRanges(path: String, fromUs: Long, toUs: Long): List<Pair<Long, Long>> =
         try { Analysis.nonSilent(path, fromUs, toUs, 0.6f) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { emptyList() }
 
     /** Fundido: clip de color plano cuya opacidad baja (al inicio) o sube (al final). */
