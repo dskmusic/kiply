@@ -272,7 +272,6 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onTutorial: () -
                             OutlinedButton(onHelp) { Text(stringResource(R.string.help_full)) }
                         }
                     }
-                    AiSettingsGroup(container)
                     HorizontalDivider(Modifier.padding(top = 10.dp))
                     // Enlace al proyecto en GitHub, encima de la atribución.
                     Row(

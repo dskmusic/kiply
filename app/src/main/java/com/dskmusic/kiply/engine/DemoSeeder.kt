@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Prepara el proyecto demo en el primer arranque, en el ámbito de la aplicación (no depende de ninguna pantalla: sobrevive a la
- * navegación y al tutorial). No descarga nada: usa solo assets/demo (imágenes, vídeos y demo.mp3). El aviso de "ya preparada" se
+ * navegación y al tutorial). No descarga nada: la demo son escenas de color con textos y pegatinas (sin medios ni música). El aviso de "ya preparada" se
  * guarda solo cuando termina bien, así que si falla o se interrumpe se reintenta en el siguiente arranque.
  */
 object DemoSeeder {

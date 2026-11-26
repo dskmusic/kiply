@@ -16,7 +16,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.OpenInFull
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Flip
 import androidx.compose.material.icons.filled.Gesture
@@ -30,6 +33,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -54,6 +58,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -61,12 +66,14 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.emoji2.emojipicker.EmojiPickerView
 import com.dskmusic.kiply.R
+import com.dskmusic.kiply.engine.Anims
 import com.dskmusic.kiply.engine.KiplyStickers
 import com.dskmusic.kiply.engine.Shapes
 import com.dskmusic.kiply.model.Clip
 import com.dskmusic.kiply.model.Easing
 import com.dskmusic.kiply.model.Keyframe
 import com.dskmusic.kiply.model.StickerType
+import com.dskmusic.kiply.media.Thumbs
 import com.dskmusic.kiply.model.duplicateClip
 import com.dskmusic.kiply.ui.ColorRow
 import com.dskmusic.kiply.ui.PreciseSlider
@@ -96,21 +103,53 @@ fun StickersPanel(vm: EditorViewModel, selected: Clip?, pick: (PickRequest) -> U
     var tab by remember { mutableIntStateOf(0) }
     var cat by remember { mutableStateOf(KiplyStickers.categories.first()) }
     var drawing by remember { mutableStateOf(false) }
+    // Qué bloque de ajustes está abierto ("" = ninguno): así nunca se ve todo a la vez.
+    var sub by remember { mutableStateOf("") }
+    var animTab by remember { mutableIntStateOf(0) }
     val pro = vm.container.settings.flow.collectAsState().value.proMode
     val st = selected?.sticker
+    LaunchedEffect(selected?.id) { sub = "" }
 
     if (selected != null && st != null) {
-        PreciseSlider(stringResource(R.string.size), st.size, { v -> vm.updateClip(R.string.hist_sticker, selected.id, live = true) { it.copy(sticker = it.sticker?.copy(size = v)) } }, range = 0.03f..1.2f, default = 0.25f, onFinished = { vm.commit() })
-        PreciseSlider(stringResource(R.string.opacity), selected.transform.opacity, { v -> vm.updateClip(R.string.hist_sticker, selected.id, live = true) { it.copy(transform = it.transform.copy(opacity = v)) } }, range = 0f..1f, default = 1f, onFinished = { vm.commit() })
-        if (st.type == StickerType.SHAPE) ColorRow(st.color, { col -> vm.updateClip(R.string.hist_sticker, selected.id) { it.copy(sticker = it.sticker?.copy(color = col)) } }, alpha = true)
-        FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            AssistChip({ vm.tool.value = "animation" }, { Text(stringResource(R.string.animation)) }, leadingIcon = { Icon(Icons.Default.Animation, null) })
-            AssistChip({ drawing = true }, { Text(stringResource(R.string.stk_draw_path)) }, leadingIcon = { Icon(Icons.Default.Gesture, null) })
-            AssistChip({ vm.updateClip(R.string.hist_sticker, selected.id) { it.copy(transform = it.transform.copy(flipH = !it.transform.flipH)) } }, { Text(stringResource(R.string.flip_h)) }, leadingIcon = { Icon(Icons.Default.Flip, null) })
-            AssistChip({ vm.edit(R.string.hist_duplicate) { it.duplicateClip(selected.id) } }, { Text(stringResource(R.string.duplicate)) }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) })
-            AssistChip({ vm.deleteSelected() }, { Text(stringResource(R.string.delete)) }, leadingIcon = { Icon(Icons.Default.Delete, null) })
+        val hasPath = !selected.keyframes["x"].isNullOrEmpty() && !selected.keyframes["y"].isNullOrEmpty()
+        val hasAnim = selected.animIn != null || selected.animOut != null || selected.animLoop != null
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            StkAction(Icons.Default.OpenInFull, R.string.size, sub == "size", false) { sub = if (sub == "size") "" else "size" }
+            StkAction(Icons.Default.Gesture, R.string.stk_act_path, false, hasPath) { drawing = true }
+            StkAction(Icons.Default.Animation, R.string.animation, sub == "anim", hasAnim) { sub = if (sub == "anim") "" else "anim" }
+            StkAction(Icons.Default.MoreHoriz, R.string.more, sub == "more", false) { sub = if (sub == "more") "" else "more" }
+        }
+        when (sub) {
+            "size" -> {
+                PreciseSlider(stringResource(R.string.size), st.size, { v -> vm.updateClip(R.string.hist_sticker, selected.id, live = true) { it.copy(sticker = it.sticker?.copy(size = v)) } }, range = 0.03f..1.2f, default = 0.25f, onFinished = { vm.commit() })
+                PreciseSlider(stringResource(R.string.opacity), selected.transform.opacity, { v -> vm.updateClip(R.string.hist_sticker, selected.id, live = true) { it.copy(transform = it.transform.copy(opacity = v)) } }, range = 0f..1f, default = 1f, onFinished = { vm.commit() })
+                if (st.type == StickerType.SHAPE) ColorRow(st.color, { col -> vm.updateClip(R.string.hist_sticker, selected.id) { it.copy(sticker = it.sticker?.copy(color = col)) } }, alpha = true)
+            }
+            "anim" -> {
+                val labels = listOf(R.string.anim_in, R.string.anim_loop, R.string.anim_out)
+                val refs = listOf(selected.animIn, selected.animLoop, selected.animOut)
+                // Un chip por momento (entra / se mueve / sale) con lo que tiene puesto: se toca uno y solo se ve ese.
+                FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (i in 0..2) {
+                        val nm = refs[i]?.let { r -> Anims.all.firstOrNull { it.id == r.id }?.nameRes }?.let { stringResource(it) } ?: "–"
+                        FilterChip(animTab == i, { animTab = i }, { Text(stringResource(labels[i]) + ": " + nm) })
+                    }
+                    if (hasAnim) AssistChip({ vm.updateClip(R.string.hist_animation, selected.id) { it.copy(animIn = null, animOut = null, animLoop = null) } }, { Text(stringResource(R.string.anim_remove_all)) }, leadingIcon = { Icon(Icons.Default.Delete, null) })
+                }
+                // AnimationPanel usa 0 = entrada, 1 = salida, 2 = bucle.
+                AnimationPanel(vm, selected, externalTab = intArrayOf(0, 2, 1)[animTab])
+            }
+            "more" -> FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                AssistChip({ vm.updateClip(R.string.hist_sticker, selected.id) { it.copy(transform = it.transform.copy(flipH = !it.transform.flipH)) } }, { Text(stringResource(R.string.flip_h)) }, leadingIcon = { Icon(Icons.Default.Flip, null) })
+                AssistChip({ vm.edit(R.string.hist_duplicate) { it.duplicateClip(selected.id) } }, { Text(stringResource(R.string.duplicate)) }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) })
+                if (hasPath) AssistChip({ vm.updateClip(R.string.hist_sticker, selected.id) { it.copy(keyframes = it.keyframes - setOf("x", "y")) } }, { Text(stringResource(R.string.stk_path_remove)) }, leadingIcon = { Icon(Icons.Default.Close, null) })
+                AssistChip({ vm.deleteSelected() }, { Text(stringResource(R.string.delete)) }, leadingIcon = { Icon(Icons.Default.Delete, null) })
+            }
         }
     }
+    if (drawing && selected != null) DrawPathDialog(vm, selected) { drawing = false }
+    // Con un bloque de ajustes abierto no se enseña la galería: menos cosas a la vez.
+    if (sub.isNotEmpty() && selected != null && st != null) return
 
     // FlowRow: con etiquetas largas la fila no cabe y se cortaría fuera de la pantalla.
     val tabs = buildList {
@@ -163,79 +202,16 @@ fun StickersPanel(vm: EditorViewModel, selected: Clip?, pick: (PickRequest) -> U
             }
         }
     }
-    if (drawing && selected != null) DrawPathDialog(vm, selected) { drawing = false }
 }
 
-/** Convierte el trazo (puntos 0..1 sobre el lienzo) en fotogramas clave x / y repartidos por igual a lo largo del clip. */
-private fun pathKeyframes(pts: List<Offset>, durUs: Long, n: Int = 24): Pair<List<Keyframe>, List<Keyframe>>? {
-    if (pts.size < 2) return null
-    val cum = FloatArray(pts.size)
-    for (i in 1 until pts.size) cum[i] = cum[i - 1] + hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y)
-    val total = cum.last()
-    if (total < 0.02f) return null
-    val xs = ArrayList<Keyframe>()
-    val ys = ArrayList<Keyframe>()
-    var j = 0
-    for (k in 0 until n) {
-        val d = total * k / (n - 1)
-        while (j < pts.size - 2 && cum[j + 1] < d) j++
-        val seg = cum[j + 1] - cum[j]
-        val f = if (seg <= 0f) 0f else ((d - cum[j]) / seg).coerceIn(0f, 1f)
-        val x = pts[j].x + (pts[j + 1].x - pts[j].x) * f
-        val y = pts[j].y + (pts[j + 1].y - pts[j].y) * f
-        val t = durUs * k / (n - 1)
-        // Las claves "x" / "y" son el desplazamiento del centro en fracción del lienzo (0 = centrado).
-        xs.add(Keyframe(t, x - 0.5f, Easing.LINEAR))
-        ys.add(Keyframe(t, y - 0.5f, Easing.LINEAR))
-    }
-    return xs to ys
-}
-
-/** Pantalla para dibujar con el dedo por dónde se mueve la pegatina durante su duración. */
 @Composable
-private fun DrawPathDialog(vm: EditorViewModel, clip: Clip, onDismiss: () -> Unit) {
-    val pts: SnapshotStateList<Offset> = remember { mutableStateListOf() }
-    val project = vm.project.collectAsState().value
-    val aspect = if (project != null && project.height > 0) project.width.toFloat() / project.height else 9f / 16f
-    // Fotograma actual de la vista previa como fondo (si está disponible).
-    val shot = remember { try { vm.previewShot?.invoke()?.takeIf { !it.isRecycled }?.asImageBitmap() } catch (e: Throwable) { null } }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(stringResource(R.string.stk_path_hint), style = MaterialTheme.typography.titleMedium)
-                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-                    val w = if (maxWidth / maxHeight > aspect) maxHeight * aspect else maxWidth
-                    val h = w / aspect
-                    Canvas(
-                        Modifier.size(w, h).background(Color(0xFF20222B)).pointerInput(Unit) {
-                            detectDragGestures(
-                                onDragStart = { o -> pts.clear(); pts.add(Offset((o.x / size.width).coerceIn(0f, 1f), (o.y / size.height).coerceIn(0f, 1f))) },
-                                onDrag = { change, _ ->
-                                    change.consume()
-                                    pts.add(Offset((change.position.x / size.width).coerceIn(0f, 1f), (change.position.y / size.height).coerceIn(0f, 1f)))
-                                },
-                            )
-                        },
-                    ) {
-                        shot?.let { drawImage(it, dstSize = IntSize(size.width.toInt(), size.height.toInt())) }
-                        if (pts.size > 1) {
-                            val path = Path()
-                            path.moveTo(pts[0].x * size.width, pts[0].y * size.height)
-                            for (i in 1 until pts.size) path.lineTo(pts[i].x * size.width, pts[i].y * size.height)
-                            drawPath(path, Color(0xFFFFD60A), style = Stroke(6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-                        }
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedButton({ pts.clear() }) { Text(stringResource(R.string.clear)) }
-                    OutlinedButton(onDismiss) { Text(stringResource(R.string.cancel)) }
-                    Button({
-                        val kf = pathKeyframes(pts.toList(), clip.durationUs)
-                        if (kf != null) vm.updateClip(R.string.hist_sticker, clip.id) { it.copy(keyframes = it.keyframes + mapOf("x" to kf.first, "y" to kf.second)) }
-                        onDismiss()
-                    }) { Text(stringResource(R.string.stk_path_done)) }
-                }
-            }
+private fun StkAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: Int, active: Boolean, badge: Boolean, onClick: () -> Unit) {
+    val bg = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest
+    Column(Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        androidx.compose.foundation.layout.Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(bg), contentAlignment = Alignment.Center) {
+            Icon(icon, null, Modifier.size(26.dp))
+            if (badge) androidx.compose.foundation.layout.Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(9.dp).clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.tertiary))
         }
+        Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
     }
 }

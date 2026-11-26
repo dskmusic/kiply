@@ -21,7 +21,8 @@
 </div>
 
 <p align="center">
-<img src="docs/screenshots/kiply01.jpg" width="23%"> <img src="docs/screenshots/kiply02.jpg" width="23%"> <img src="docs/screenshots/kiply03.jpg" width="23%"> <img src="docs/screenshots/kiply04.jpg" width="23%">
+<img src="docs/screenshots/kiply01.jpg" width="23%" alt="Welcome tutorial with Kip"> <img src="docs/screenshots/kiply02.jpg" width="23%" alt="Home screen"> <img src="docs/screenshots/kiply03.jpg" width="23%" alt="Project editor"> <img src="docs/screenshots/kiply04.jpg" width="23%" alt="Magic video">
+<br><sub>Welcome tutorial · Home screen · Project editor · Magic video</sub>
 </p>
 
 ## What is Kiply?
@@ -32,7 +33,7 @@ A **native** Android video editor made for 10–14 year olds (and anyone who wan
 - 🛠️ **Pro mode** (Settings): keyframes with easing curves, multiple layers, full color, speed ramps, masks and detailed audio.
 - 🎀 **Stickers first**: emojis, Kiply's own pack (faces, hearts, animals…), online GIFs and your images; drag, rotate, animate and follow **a path drawn with your finger**.
 - ✨ **Animated text templates** (neon, comic, meme, gaming…) with free fonts.
-- 🪄 **Magic assistant**: pick photos, a style (Kawaii, Meme, Dance, Vlog, Pets, Friends, Before & after, DIY…) and music; Kiply cuts the video to the beat.
+- 🪄 **Magic video**: pick photos, a style (Kawaii, Meme, Dance, Vlog, Pets, Friends, Before & after, DIY…) and music; Kiply cuts the video to the beat.
 - 🎞️ Multitrack timeline, transitions, filters, effects, music, voice-over and background export (MP4 and GIF).
 - 🔎 **Online import** with an **always-on safe filter**: Pexels, Pixabay, Unsplash, Coverr, GIPHY, KLIPY, Jamendo, Freesound, Openverse and NASA.
 - 🦊 **Kip**, the mascot, drawn in code.

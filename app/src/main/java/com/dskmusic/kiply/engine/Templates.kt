@@ -527,9 +527,51 @@ object Templates {
             box(0.3f, 0.003f, GLD, y = 0.09f, inA = a("curtain", 900), delay = 150)) })
         add(TextTemplate("outro_wave", cx3) { es -> listOf(
             t(s(es, "¡Nos vemos!", "See ya!"), "poppins_bold", 0.12f, CYA, inA = a("letter_drop", 800), loop = a("wave"), shadow = 0.08f)) })
+
+        // ---------------- Tendencia (estilo vídeos cortos) ----------------
+        val cTrend = R.string.tcat_trend
+        add(TextTemplate("trend_pov", cTrend, 3500, y = -0.3f) { es -> listOf(
+            t(s(es, "POV: tu mejor día", "POV: your best day"), "poppins_bold", 0.06f, inA = a("pop", 400), stroke = 0.12f)) })
+        add(TextTemplate("trend_caption", cTrend, 4000, y = 0.26f) { es -> listOf(
+            t(s(es, "esto es lo que pasó", "here is what happened"), "montserrat_black", 0.048f, bg = DIM, inA = a("slide_up", 350), bgRadius = 0.3f, bgPad = 0.4f)) })
+        add(TextTemplate("trend_wait", cTrend, 3500, y = -0.32f) { es -> listOf(
+            t(s(es, "ESPERA AL FINAL 👀", "WAIT FOR THE END 👀"), "bangers", 0.085f, YEL, inA = a("pop", 400), stroke = 0.1f, loop = a("wobble"))) })
+        add(TextTemplate("trend_storytime", cTrend, 3500) { es -> listOf(
+            t("STORYTIME", "luckiest_guy", 0.13f, gradient = listOf(PNK, ORG), inA = a("slam", 450), stroke = 0.09f, rot = -4f)) })
+        add(TextTemplate("trend_noway", cTrend, 3000) { es -> listOf(
+            t(s(es, "¡NO PUEDE SER!", "NO WAY!!"), "anton", 0.12f, inA = a("glitch_in", 500), loop = a("glitch_loop"), shadow = 0.12f).copy(shadowColor = CYA, shadowDx = 0.02f, shadowDy = 0f)) })
+        add(TextTemplate("trend_day", cTrend, 4000, y = -0.32f) { es -> listOf(
+            t(s(es, "un día conmigo", "a day with me"), "permanent_marker", 0.075f, inA = a("typewriter", 1100), loop = a("float"), shadow = 0.05f)) })
+        add(TextTemplate("trend_y2k", cTrend, 4000) { es -> listOf(
+            t("y2k ✦", "righteous", 0.16f, gradient = listOf(CYA, PUR, PNK), inA = a("zoom_in", 500), loop = a("jelly_loop"), stroke = 0.05f, strokeColor = W)) })
+        add(TextTemplate("trend_aesthetic", cTrend, 4500) { es -> listOf(
+            t("✦", "montserrat", 0.05f, y = -0.07f, inA = a("fade", 700), loop = a("breathe")),
+            t(s(es, "momentos bonitos", "pretty moments"), "montserrat", 0.04f, spacing = 0.6f, delay = 300, inA = a("soft_zoom", 1100))) })
+        add(TextTemplate("trend_rate", cTrend, 3000, x = 0.2f, y = -0.34f) { _ -> listOf(
+            t("10/10 ⭐", "luckiest_guy", 0.09f, YEL, inA = a("pop", 450), stroke = 0.1f, rot = 8f, loop = a("tada"))) })
+
+        // ---------------- Cuquis ----------------
+        val cCute = R.string.tcat_cute
+        add(TextTemplate("cute_hello", cCute, 3500) { es -> listOf(
+            t(s(es, "¡Holi!", "Heyyy!"), "chewy", 0.2f, PNK, inA = a("bounce", 600), stroke = 0.09f, strokeColor = W, loop = a("hop"))) })
+        add(TextTemplate("cute_bff", cCute, 4000) { es -> listOf(
+            t(s(es, "mejores amigas 💕", "best friends 💕"), "pacifico", 0.1f, gradient = listOf(PNK, PUR), inA = a("letter_pop", 800), loop = a("float"))) })
+        add(TextTemplate("cute_sparkle", cCute, 3500) { es -> listOf(
+            t(s(es, "✨ brillante ✨", "✨ sparkly ✨"), "chewy", 0.12f, YEL, inA = a("pop", 500), stroke = 0.08f, strokeColor = PUR, loop = a("breathe"))) })
+        add(TextTemplate("cute_rainbow", cCute, 4000) { es -> listOf(
+            t(s(es, "ARCOÍRIS", "RAINBOW"), "luckiest_guy", 0.15f, gradient = listOf(RED, ORG, YEL, GRN, BLU, PUR), inA = a("letter_drop", 800), stroke = 0.07f, strokeColor = W, loop = a("wave"))) })
+        add(TextTemplate("cute_kitty", cCute, 3500) { es -> listOf(
+            t(s(es, "miau 🐱", "meow 🐱"), "chewy", 0.17f, ORG, inA = a("pop", 450), stroke = 0.09f, strokeColor = W, loop = a("wobble"))) })
+        add(TextTemplate("cute_bubble", cCute, 4000, y = 0.28f) { es -> listOf(
+            t(s(es, "me encanta 💗", "love it 💗"), "poppins_bold", 0.055f, 0xFF7A2E5C.toInt(), bg = 0xFFFFC1E3.toInt(), inA = a("pop", 450), loop = a("float"), bgRadius = 0.5f, bgPad = 0.5f)) })
+        add(TextTemplate("cute_diary", cCute, 5000, y = -0.3f) { es -> listOf(
+            t(s(es, "querido diario...", "dear diary..."), "caveat", 0.1f, inA = a("typewriter", 1400), shadow = 0.05f)) })
+        add(TextTemplate("cute_birthday", cCute, 4000) { es -> listOf(
+            t(s(es, "¡FELIZ CUMPLE!", "HAPPY BIRTHDAY!"), "luckiest_guy", 0.1f, gradient = listOf(PNK, YEL), inA = a("letter_bounce", 900), stroke = 0.08f, strokeColor = W, loop = a("beat"))) })
     }
 
     fun get(id: String): TextTemplate? = all.firstOrNull { it.id == id }
 
-    val categories: List<Int> get() = all.map { it.catRes }.distinct()
+    // "De moda" y "Cuquis" van primero: son las que más se usan.
+    val categories: List<Int> get() = all.map { it.catRes }.distinct().sortedBy { if (it == R.string.tcat_trend || it == R.string.tcat_cute) 0 else 1 }
 }

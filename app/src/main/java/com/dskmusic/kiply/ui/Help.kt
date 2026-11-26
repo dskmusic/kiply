@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -205,6 +206,7 @@ private const val K_CODE = 4
 private const val K_TABLE = 5
 private const val K_RULE = 6
 private const val K_OL = 7
+private const val K_KIP = 8   // {kip:POSE} en una línea suelta: dibuja a Kip con esa pose
 
 private class HBlock(val kind: Int, val level: Int, val text: String, val rows: List<List<String>> = emptyList(), val n: Int = 0)
 
@@ -237,6 +239,7 @@ private fun parseHelp(src: String): List<HBlock> {
                 out.add(HBlock(K_H, lvl.coerceIn(1, 3), t.drop(lvl).trim()))
             }
             t == "---" -> { flush(); out.add(HBlock(K_RULE, 0, "")) }
+            t.startsWith("{kip:") && t.endsWith("}") -> { flush(); out.add(HBlock(K_KIP, 0, t.removePrefix("{kip:").removeSuffix("}").trim())) }
             t.startsWith(">") -> {
                 flush()
                 val sb = StringBuilder()
@@ -275,6 +278,7 @@ private fun parseHelp(src: String): List<HBlock> {
 private fun plainOf(s: String): String = s.replace(ICON_RE, "").replace("**", "").replace("`", "").replace(Regex("""(?<!\*)\*(?!\*)"""), "")
 
 private fun HBlock.plain(): String = when (kind) {
+    K_KIP -> ""
     K_TABLE -> rows.joinToString(" · ") { r -> r.joinToString(" ") { plainOf(it) } }
     else -> plainOf(text)
 }
@@ -385,6 +389,10 @@ private fun BlockView(b: HBlock, hl: String) {
             }
         }
         K_RULE -> HorizontalDivider(Modifier.padding(vertical = 14.dp))
+        K_KIP -> Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
+            val pose = runCatching { com.dskmusic.kiply.mascot.MascotPose.valueOf(b.text) }.getOrDefault(com.dskmusic.kiply.mascot.MascotPose.WAVE)
+            com.dskmusic.kiply.mascot.MascotView(pose, Modifier.size(110.dp))
+        }
     }
 }
 

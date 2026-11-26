@@ -159,7 +159,7 @@ class ProjectStore(private val context: Context) {
         if (!tmp.renameTo(target)) { tmp.copyTo(target, overwrite = true); tmp.delete() }
         File(d, "meta.json").writeText(KiplyJson.encodeToString(ProjectInfo.serializer(), info(p)))
         // Con un fotograma de la vista previa (si no es oscuro) se usa ese; si no, el primer medio del proyecto.
-        if (updateThumb && thumb != null && !isDark(thumb)) writeThumb(p.id, thumb)
+        if (updateThumb && thumb != null && !isDark(thumb)) { writeThumb(p.id, thumb); try { realMarker(p.id).createNewFile() } catch (e: Throwable) {} }
         else if (updateThumb || !thumbFile(p.id).exists()) makeThumb(p)
         return p
     }
@@ -270,6 +270,37 @@ class ProjectStore(private val context: Context) {
         return save(p.copy(id = newId(), name = p.name + " " + suffix, createdAt = System.currentTimeMillis()), updateThumb = true)
     }
 
+    /** Existe si la miniatura es un fotograma real de la vista previa (no la portada dibujada). */
+    private fun realMarker(id: String) = File(dir(id), "thumb.real")
+
+    /** Portada para proyectos sin vídeo ni fotos: degradado del fondo con el primer texto y la primera pegatina. */
+    private fun placeholderThumb(p: Project): Bitmap {
+        val ar = if (p.height > 0) p.width.toFloat() / p.height else 16f / 9f
+        val w = if (ar >= 1f) 360 else (360 * ar).toInt().coerceAtLeast(120)
+        val h = if (ar >= 1f) (360 / ar).toInt().coerceAtLeast(120) else 360
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val cv = android.graphics.Canvas(bmp)
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        val col = p.allClips().firstOrNull { it.kind == ClipKind.COLOR && !it.gap }?.fill?.colors
+        val c0 = col?.firstOrNull() ?: 0xFF6A3DE8.toInt()
+        val c1 = col?.getOrNull(1) ?: if (col == null) 0xFFFF4FA3.toInt() else c0
+        paint.shader = android.graphics.LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), c0, c1, android.graphics.Shader.TileMode.CLAMP)
+        cv.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paint)
+        paint.shader = null
+        paint.textAlign = android.graphics.Paint.Align.CENTER
+        val sticker = p.allClips().firstOrNull { it.kind == ClipKind.STICKER && it.sticker?.type == com.dskmusic.kiply.model.StickerType.EMOJI }?.sticker?.value
+        if (!sticker.isNullOrEmpty()) { paint.textSize = h * 0.4f; cv.drawText(sticker, w / 2f, h * 0.55f, paint) }
+        val text = p.allClips().firstOrNull { it.kind == ClipKind.TEXT }?.text?.layers?.firstOrNull { it.text.isNotBlank() }?.text
+        if (!text.isNullOrBlank()) {
+            paint.color = 0xFFFFFFFF.toInt()
+            paint.typeface = android.graphics.Typeface.DEFAULT_BOLD
+            paint.textSize = h * 0.13f
+            paint.setShadowLayer(6f, 0f, 2f, 0x99000000.toInt())
+            cv.drawText(text.lineSequence().first().take(18), w / 2f, h * 0.82f, paint)
+        }
+        return bmp
+    }
+
     private fun makeThumb(p: Project) {
         try {
             val c = p.mainTrack.clips.firstOrNull { it.media != null } ?: p.allClips().firstOrNull { it.isVisual && it.media != null }
@@ -295,7 +326,12 @@ class ProjectStore(private val context: Context) {
                     } finally { r.release() }
                 }
             }
-            if (bmp == null) { thumbFile(p.id).delete(); return }
+            if (bmp == null) {
+                // Sin medios (solo textos, pegatinas o color): si ya hay un fotograma real de la vista previa se conserva; si no, una portada dibujada.
+                if (!(thumbFile(p.id).exists() && realMarker(p.id).exists())) writeThumb(p.id, placeholderThumb(p))
+                return
+            }
+            realMarker(p.id).delete()
             writeThumb(p.id, bmp)
         } catch (e: Throwable) {
             ErrorLog.log("ProjectStore/thumb", e)

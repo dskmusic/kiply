@@ -184,7 +184,6 @@ fun HomeScreen(
                 val r = com.dskmusic.kiply.engine.DemoBuilder.build(context, container, es)
                 val saved = container.projects.save(r.project, updateThumb = true)
                 demoBusy = false
-                if (r.musicTitle.isBlank()) android.widget.Toast.makeText(context, R.string.demo_no_music, android.widget.Toast.LENGTH_LONG).show()
                 onOpen(saved.id)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 demoBusy = false
@@ -269,7 +268,7 @@ fun HomeScreen(
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Column {
                         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            com.dskmusic.kiply.mascot.MascotView(com.dskmusic.kiply.mascot.MascotPose.WAVE, Modifier.size(72.dp))
+                            com.dskmusic.kiply.mascot.MascotView(com.dskmusic.kiply.mascot.MascotPose.WAVE, Modifier.size(84.dp), interactive = true)
                             Column(Modifier.weight(1f).padding(start = 4.dp)) {
                                 AnimatedLogo()
                                 Text(stringResource(R.string.home_hello), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -278,30 +277,17 @@ fun HomeScreen(
                             IconButton({ opening = true }) { Icon(Icons.Default.FolderOpen, stringResource(R.string.open_kiply)) }
                             IconButton(onSettings) { Icon(Icons.Default.Settings, stringResource(R.string.settings)) }
                         }
-                        Button({ creating = true }, Modifier.fillMaxWidth().padding(top = 8.dp).height(72.dp), shape = RoundedCornerShape(36.dp)) {
+                        Button({ creating = true }, Modifier.fillMaxWidth().padding(top = 16.dp).height(72.dp), shape = RoundedCornerShape(36.dp)) {
                             Icon(Icons.Default.Add, null, Modifier.size(30.dp))
                             Spacer(Modifier.width(10.dp))
                             Text(stringResource(R.string.new_video), style = MaterialTheme.typography.headlineSmall)
                         }
-                        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                             for ((ic, lab, act) in listOf(Triple(Icons.Default.PhotoCamera, R.string.camera, { camera = true }), Triple(Icons.Default.AutoAwesome, R.string.as_title, { assistant = true }))) {
                                 Surface(Modifier.weight(1f).height(64.dp).clip(RoundedCornerShape(20.dp)).clickable { act() }, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
                                     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                                         Icon(ic, null, Modifier.size(26.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(lab), style = MaterialTheme.typography.titleMedium)
                                     }
-                                }
-                            }
-                        }
-                        // Asistente mágico: montaje automático al ritmo de la música.
-                        Surface(
-                            Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 6.dp).clip(RoundedCornerShape(14.dp)).clickable { assistant = true },
-                            shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.primaryContainer,
-                        ) {
-                            Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Icon(Icons.Default.AutoAwesome, null, Modifier.size(30.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                                Column(Modifier.weight(1f)) {
-                                    Text(stringResource(R.string.as_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                                    Text(stringResource(R.string.as_home_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
                                 }
                             }
                         }
@@ -334,7 +320,7 @@ fun HomeScreen(
                 else if (projects.isNullOrEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
                     Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp, start = 16.dp, end = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.size(72.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
-                            com.dskmusic.kiply.mascot.MascotView(com.dskmusic.kiply.mascot.MascotPose.SLEEP, Modifier.size(64.dp))
+                            com.dskmusic.kiply.mascot.MascotView(com.dskmusic.kiply.mascot.MascotPose.SLEEP, Modifier.size(80.dp), interactive = true)
                         }
                         if (seed == com.dskmusic.kiply.engine.DemoSeeder.State.RUNNING) Row(Modifier.padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -392,7 +378,7 @@ fun HomeScreen(
                             val thumb = container.projects.trashThumbFile(info.id)
                             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainer), verticalAlignment = Alignment.CenterVertically) {
                                 Box(Modifier.size(84.dp, 56.dp).background(Color(0xFF15151C))) {
-                                    if (thumb.exists()) AsyncImage(ImageRequest.Builder(context).data(thumb).build(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                    if (thumb.exists()) AsyncImage(ImageRequest.Builder(context).data(thumb).memoryCacheKey(thumb.path + thumb.lastModified()).build(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                                 }
                                 Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
                                     Text(info.name.ifBlank { stringResource(R.string.untitled) }, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)

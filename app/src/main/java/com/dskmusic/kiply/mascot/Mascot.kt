@@ -2,15 +2,18 @@ package com.dskmusic.kiply.mascot
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -19,6 +22,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -26,6 +31,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -43,28 +51,40 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
 
-/** Estados de Kip, la mascota de Kiply (un zorrito). */
+/** Estados de Kip, la gatita de Kiply. */
 enum class MascotPose { WAVE, THINK, CELEBRATE, OOPS, SLEEP, LOADING, TOOLS }
 
-private val ORANGE = Color(0xFFFF8A3D)
-private val ORANGE_D = Color(0xFFC9531A)
-private val CREAM = Color(0xFFFFF1D6)
+private val FUR_TOP = Color(0xFFFFD49A)
+private val FUR_BOT = Color(0xFFFF9F52)
+private val BODY_TOP = Color(0xFFFFB86B)
+private val BODY_BOT = Color(0xFFF07F2E)
+private val LINE = Color(0xFFB85414)
+private val CREAM = Color(0xFFFFF3DF)
+private val PINK_IN = Color(0xFFFF9EBF)
+private val STRIPE = Color(0xFFE5762E)
 private val INK = Color(0xFF2B2140)
-private val PINK = Color(0xFFFF9EB5)
+private val EYE_INK = Color(0xFF0E1230)
+private val LASH = Color(0xFF5A2A10)
+private val NOSE = Color(0xFFFF6F9F)
 private val WHITE = Color.White
 private val CONFETTI = listOf(Color(0xFFFFD60A), Color(0xFFFF4FA3), Color(0xFF3DA5FF), Color(0xFF4CD964), Color(0xFF9B5CFF))
 
+private enum class Eye { OPEN, HAPPY, SLEEP }
+
 /**
- * Kip, dibujado por código (sin imágenes). Parpadea solo y se mueve ligeramente; con [animated] = false queda quieto
- * (útil en listas o con la animación del sistema desactivada).
+ * Kip, dibujada por código (sin imágenes). Parpadea sola y respira; con [animated] = false queda quieta.
+ * Con [interactive] reacciona al toque: saludando guiña un ojo y salta; durmiendo se despierta, mira a los lados,
+ * bosteza y vuelve a dormirse.
  */
 @Composable
-fun MascotView(pose: MascotPose, modifier: Modifier = Modifier.size(160.dp), animated: Boolean = true) {
+fun MascotView(pose: MascotPose, modifier: Modifier = Modifier.size(160.dp), animated: Boolean = true, interactive: Boolean = false) {
     val transition = rememberInfiniteTransition(label = "kip")
-    val periodMs = if (pose == MascotPose.SLEEP) 4200 else 2000
+    val periodMs = if (pose == MascotPose.SLEEP) 4200 else 2400
     val tState = transition.animateFloat(0f, 1f, infiniteRepeatable(tween(periodMs, easing = LinearEasing), RepeatMode.Restart), label = "kipT")
     var blink by remember { mutableStateOf(false) }
     if (animated) LaunchedEffect(pose) {
@@ -75,9 +95,20 @@ fun MascotView(pose: MascotPose, modifier: Modifier = Modifier.size(160.dp), ani
             blink = false
         }
     }
+    // Reacción al toque: progreso 0..1 (-1 = ninguna).
+    var react by remember { mutableFloatStateOf(-1f) }
+    var taps by remember { mutableIntStateOf(0) }
+    LaunchedEffect(taps) {
+        if (taps > 0) {
+            animate(0f, 1f, animationSpec = tween(if (pose == MascotPose.SLEEP) 4200 else 1000, easing = LinearEasing)) { v, _ -> react = v }
+            react = -1f
+        }
+    }
     val paint = remember { android.graphics.Paint().apply { isAntiAlias = true; typeface = android.graphics.Typeface.DEFAULT_BOLD; textAlign = android.graphics.Paint.Align.CENTER } }
-    Canvas(modifier.semantics { contentDescription = "Kip" }) {
-        drawKip(pose, if (animated) tState.value else 0f, blink, paint)
+    var m = modifier.semantics { contentDescription = "Kip" }
+    if (interactive) m = m.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { if (react < 0f) taps++ }
+    Canvas(m) {
+        drawKip(pose, if (animated) tState.value else 0f, blink, react, paint)
     }
 }
 
@@ -94,19 +125,25 @@ fun KipSays(text: String, pose: MascotPose = MascotPose.WAVE, modifier: Modifier
 
 // --- Trazos en el espacio de 200 x 200 (la transformación de abajo lo escala al tamaño real) ---
 
+private fun path(build: Path.() -> Unit) = Path().apply(build)
+
 private fun DrawScope.oval(c: Color, cx: Float, cy: Float, rx: Float, ry: Float, a: Float = 1f) =
     drawOval(c, Offset(cx - rx, cy - ry), Size(rx * 2f, ry * 2f), alpha = a)
 
+private fun DrawScope.ovalLine(fill: Color, line: Color, w: Float, cx: Float, cy: Float, rx: Float, ry: Float) {
+    oval(fill, cx, cy, rx, ry)
+    drawOval(line, Offset(cx - rx, cy - ry), Size(rx * 2f, ry * 2f), style = Stroke(w))
+}
+
 private fun DrawScope.dot(c: Color, cx: Float, cy: Float, r: Float, a: Float = 1f) = drawCircle(c, r, Offset(cx, cy), alpha = a)
 
-private fun DrawScope.poly(c: Color, vararg p: Float) {
-    val path = Path()
-    path.moveTo(p[0], p[1])
-    var i = 2
-    while (i < p.size) { path.lineTo(p[i], p[i + 1]); i += 2 }
-    path.close()
-    drawPath(path, c)
+private fun DrawScope.fillStroke(p: Path, brush: Brush, w: Float = 2.4f) {
+    drawPath(p, brush)
+    drawPath(p, LINE, style = Stroke(w, join = StrokeJoin.Round))
 }
+
+private fun DrawScope.line(c: Color, w: Float, x0: Float, y0: Float, x1: Float, y1: Float, a: Float = 1f) =
+    drawLine(c, Offset(x0, y0), Offset(x1, y1), w, StrokeCap.Round, alpha = a)
 
 private fun DrawScope.bez(c: Color, w: Float, x0: Float, y0: Float, x1: Float, y1: Float, x2: Float, y2: Float, x3: Float, y3: Float) {
     val p = Path()
@@ -115,8 +152,19 @@ private fun DrawScope.bez(c: Color, w: Float, x0: Float, y0: Float, x1: Float, y
     drawPath(p, c, style = Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
-private fun DrawScope.limb(c: Color, w: Float, x0: Float, y0: Float, x1: Float, y1: Float) =
-    drawLine(c, Offset(x0, y0), Offset(x1, y1), w, StrokeCap.Round)
+private fun DrawScope.quad(c: Color, w: Float, x0: Float, y0: Float, cx: Float, cy: Float, x1: Float, y1: Float) {
+    val p = Path()
+    p.moveTo(x0, y0)
+    p.quadraticTo(cx, cy, x1, y1)
+    drawPath(p, c, style = Stroke(w, cap = StrokeCap.Round))
+}
+
+private fun DrawScope.star4(c: Color, cx: Float, cy: Float, r: Float) {
+    val p = Path()
+    p.moveTo(cx, cy - r); p.quadraticTo(cx, cy, cx + r, cy); p.quadraticTo(cx, cy, cx, cy + r); p.quadraticTo(cx, cy, cx - r, cy); p.quadraticTo(cx, cy, cx, cy - r)
+    p.close()
+    drawPath(p, c)
+}
 
 private fun DrawScope.label(paint: android.graphics.Paint, s: String, x: Float, y: Float, size: Float, c: Color) {
     paint.textSize = size
@@ -124,27 +172,99 @@ private fun DrawScope.label(paint: android.graphics.Paint, s: String, x: Float, 
     drawIntoCanvas { it.nativeCanvas.drawText(s, x, y, paint) }
 }
 
-private fun DrawScope.drawKip(pose: MascotPose, t: Float, blink: Boolean, paint: android.graphics.Paint) {
+private val ARM_FILL = Color(0xFFF9A355)   // el color del pelaje del cuerpo a la altura del hombro
+private var armBody: Path? = null            // silueta del cuerpo (se dibuja siempre desde un solo hilo)
+
+/**
+ * Brazo: sale del hombro (dentro del cuerpo) sin raya en la unión: el contorno solo se pinta FUERA del cuerpo y el relleno
+ * tapa el borde del cuerpo, así brazo y cuerpo se funden. Termina en una patita crema.
+ */
+private fun DrawScope.arm(x0: Float, y0: Float, x1: Float, y1: Float) {
+    val b = armBody
+    if (b != null) clipPath(b, ClipOp.Difference) { line(LINE, 18f, x0, y0, x1, y1) } else line(LINE, 18f, x0, y0, x1, y1)
+    line(ARM_FILL, 13.5f, x0, y0, x1, y1)
+    ovalLine(CREAM, LINE, 2f, x1, y1, 10f, 9f)
+}
+
+private fun smooth(x: Float) = (x.coerceIn(0f, 1f)).let { it * it * (3f - 2f * it) }
+
+private fun DrawScope.eye(cx: Float, kind: Eye, lookX: Float, lookY: Float, pupilR: Float) {
+    when (kind) {
+        Eye.OPEN -> {
+            ovalLine(WHITE, Color(0xFF8A4A1E), 1.6f, cx, 106f, 16f, 19f)
+            val ix = cx + lookX * 3f
+            val iy = 108f + lookY * 3f
+            drawOval(
+                Brush.radialGradient(listOf(Color(0xFF7CF5E8), Color(0xFF19C9B8), Color(0xFF0B7E86)), Offset(ix, iy - 5f), 20f),
+                Offset(ix - 12.5f, iy - 15.5f), Size(25f, 31f),
+            )
+            val px = ix + lookX * 2.5f
+            val py = iy + lookY * 2f
+            oval(EYE_INK, px, py, pupilR, 11f)
+            dot(WHITE, px - 5f, py - 7f, 4.6f)
+            dot(WHITE, px + 5f, py + 7f, 2.3f)
+        }
+        Eye.HAPPY -> quad(LASH, 4.6f, cx - 16f, 108f, cx, 88f, cx + 16f, 108f)
+        Eye.SLEEP -> quad(LASH, 4.2f, cx - 15f, 103f, cx, 117f, cx + 15f, 103f)
+    }
+}
+
+private fun DrawScope.drawKip(pose: MascotPose, t: Float, blink: Boolean, react: Float, paint: android.graphics.Paint) {
     val u = size.minDimension / 200f
     val ox = (size.width - 200f * u) / 2f
     val oy = (size.height - 200f * u) / 2f
     val ph = (t * 2.0 * PI).toFloat()
     val s = sin(ph)
-    val bob = when (pose) {
-        MascotPose.CELEBRATE -> -abs(sin(ph * 2f)) * 16f
-        MascotPose.LOADING -> -abs(sin(ph * 2f)) * 6f
-        MascotPose.SLEEP -> s * 2f + 8f
-        else -> s * 2.5f
+    val reacting = react >= 0f
+
+    // --- Valores por pose / reacción ---
+    var bob = when (pose) {
+        MascotPose.CELEBRATE -> -abs(sin(ph * 2f)) * 14f
+        MascotPose.LOADING -> -abs(sin(ph * 2f)) * 5f
+        MascotPose.SLEEP -> s * 1.6f + 8f
+        else -> s * 1.6f
     }
-    val tilt = when (pose) {
-        MascotPose.THINK -> -9f + s * 2f
-        MascotPose.OOPS -> 7f
-        MascotPose.CELEBRATE -> sin(ph * 2f) * 6f
-        MascotPose.SLEEP -> 12f
-        else -> s * 1.5f
+    var tilt = when (pose) {
+        MascotPose.THINK -> -8f + s * 1.5f
+        MascotPose.OOPS -> 6f
+        MascotPose.CELEBRATE -> sin(ph * 2f) * 5f
+        MascotPose.SLEEP -> 13f
+        else -> s * 1.2f
     }
-    val happyEyes = pose == MascotPose.CELEBRATE
-    val closedEyes = pose == MascotPose.SLEEP || blink
+    var leftEye = if (pose == MascotPose.SLEEP) Eye.SLEEP else if (pose == MascotPose.CELEBRATE) Eye.HAPPY else Eye.OPEN
+    var rightEye = leftEye
+    var lookX = if (pose == MascotPose.THINK) 0.6f else 0f
+    var lookY = if (pose == MascotPose.THINK) -0.7f else 0f
+    var yawn = 0f
+    var squash = 1f
+    var burst = 0f
+    var startle = false
+    if (blink && leftEye == Eye.OPEN) { leftEye = Eye.SLEEP; rightEye = Eye.SLEEP }
+
+    if (reacting && pose != MascotPose.SLEEP) {
+        // Guiño + salto
+        bob += -sin(PI.toFloat() * min(1f, react / 0.75f)) * 24f
+        if (react > 0.12f && react < 0.85f) { rightEye = Eye.HAPPY; leftEye = Eye.OPEN }
+        burst = sin(PI.toFloat() * react)
+        squash = 1f - 0.06f * sin(PI.toFloat() * (react / 0.15f).coerceIn(0f, 1f))
+    }
+    if (reacting && pose == MascotPose.SLEEP) {
+        val r = react
+        val awake = smooth(r / 0.1f) * (1f - smooth((r - 0.72f) / 0.2f))
+        tilt = 13f * (1f - awake)
+        bob = 8f * (1f - awake) + s * 1.2f
+        when {
+            r < 0.45f -> { leftEye = Eye.OPEN; rightEye = Eye.OPEN }
+            r < 0.7f -> { leftEye = Eye.HAPPY; rightEye = Eye.HAPPY }   // bostezo: ojos apretados
+            r < 0.8f -> { leftEye = Eye.OPEN; rightEye = Eye.OPEN }
+            else -> { leftEye = Eye.SLEEP; rightEye = Eye.SLEEP }
+        }
+        startle = r < 0.12f
+        if (startle) bob += -sin(PI.toFloat() * (r / 0.12f)) * 12f
+        if (r in 0.12f..0.45f) lookX = -sin(((r - 0.12f) / 0.33f) * 2f * PI.toFloat())   // izquierda y derecha
+        if (r in 0.45f..0.7f) { yawn = sin(PI.toFloat() * (r - 0.45f) / 0.25f); squash = 1f + 0.05f * yawn }
+    }
+    val earTw = if (t > 0.78f && t < 0.88f && !reacting) sin((t - 0.78f) / 0.1f * 2f * PI.toFloat()) * 6f else 0f
 
     withTransform({ translate(ox, oy); scale(u, u, Offset.Zero) }) {
         // Confeti de fondo al celebrar
@@ -158,149 +278,146 @@ private fun DrawScope.drawKip(pose: MascotPose, t: Float, blink: Boolean, paint:
             }
         }
 
+        // Sombra en el suelo
+        oval(Color(0xFF1A0B3A), 100f, 191f, 52f, 6.5f, 0.22f)
+
         // Cola (detrás del cuerpo)
-        val wag = when (pose) { MascotPose.LOADING -> sin(ph * 2f) * 14f; MascotPose.WAVE, MascotPose.CELEBRATE -> sin(ph * 2f) * 8f; else -> s * 3f }
-        rotate(wag, Offset(128f, 156f)) {
-            val tail = Path()
-            tail.moveTo(124f, 168f)
-            tail.cubicTo(172f, 178f, 196f, 136f, 178f, 92f)
-            tail.cubicTo(170f, 124f, 152f, 140f, 124f, 144f)
-            tail.close()
-            drawPath(tail, ORANGE)
-            val tip = Path()
-            tip.moveTo(178f, 92f)
-            tip.cubicTo(187f, 112f, 184f, 130f, 173f, 140f)
-            tip.cubicTo(175f, 124f, 175f, 108f, 178f, 92f)
-            tip.close()
-            drawPath(tip, WHITE)
+        val wag = when (pose) { MascotPose.LOADING -> sin(ph * 2f) * 14f; MascotPose.WAVE, MascotPose.CELEBRATE -> sin(ph * 2f) * 9f; else -> s * 4f }
+        rotate(wag, Offset(132f, 172f)) {
+            val tail = path {
+                moveTo(132f, 176f); cubicTo(178f, 186f, 194f, 148f, 176f, 112f); cubicTo(172f, 104f, 164f, 106f, 167f, 114f)
+                cubicTo(178f, 140f, 166f, 166f, 130f, 164f); close()
+            }
+            fillStroke(tail, Brush.verticalGradient(listOf(BODY_TOP, BODY_BOT), 110f, 180f))
+            drawPath(path { moveTo(176f, 112f); cubicTo(172f, 104f, 164f, 106f, 167f, 114f); cubicTo(172f, 126f, 172f, 136f, 168f, 146f); cubicTo(178f, 138f, 182f, 124f, 176f, 112f); close() }, CREAM)
+            bez(Color(0xFFD9701F), 3f, 158f, 168f, 166f, 164f, 170f, 158f, 172f, 150f)
         }
 
-        withTransform({ translate(0f, bob) }) {
-            // Cuerpo, barriga y patas
-            oval(ORANGE, 100f, 152f, 40f, 38f)
-            oval(CREAM, 100f, 160f, 24f, 27f)
-            oval(ORANGE_D, 78f, 188f, 16f, 8f)
-            oval(ORANGE_D, 122f, 188f, 16f, 8f)
-
-            // Brazo izquierdo (el de la derecha del dibujo se hace según la pose, después de la cabeza)
-            when (pose) {
-                MascotPose.CELEBRATE -> { limb(ORANGE, 18f, 68f, 142f, 44f, 96f + bob * 0.2f); dot(CREAM, 44f, 94f + bob * 0.2f, 11f) }
-                MascotPose.THINK -> { limb(ORANGE, 18f, 68f, 142f, 88f, 148f); dot(CREAM, 90f, 150f, 11f) }
-                else -> { limb(ORANGE, 18f, 68f, 142f, 56f, 172f); dot(CREAM, 55f, 174f, 11f) }
+        withTransform({ translate(0f, bob); scale(1f, squash, Offset(100f, 194f)) }) {
+            // Cuerpo, pecho, patas y collar
+            val body = path {
+                moveTo(58f, 176f); cubicTo(54f, 150f, 70f, 138f, 100f, 138f); cubicTo(130f, 138f, 146f, 150f, 142f, 176f)
+                cubicTo(140f, 190f, 126f, 194f, 100f, 194f); cubicTo(74f, 194f, 60f, 190f, 58f, 176f); close()
             }
+            fillStroke(body, Brush.verticalGradient(listOf(BODY_TOP, BODY_BOT), 138f, 194f))
+            armBody = body
+            drawPath(path { moveTo(82f, 160f); cubicTo(82f, 150f, 118f, 150f, 118f, 160f); cubicTo(120f, 178f, 112f, 190f, 100f, 190f); cubicTo(88f, 190f, 80f, 178f, 82f, 160f); close() }, CREAM)
+            val armsUp = pose == MascotPose.CELEBRATE
+            val rightBusy = pose == MascotPose.WAVE || armsUp || pose == MascotPose.THINK || pose == MascotPose.TOOLS || pose == MascotPose.OOPS
+            val leftBusy = armsUp || pose == MascotPose.OOPS
+            if (!leftBusy) { ovalLine(CREAM, LINE, 2.2f, 80f, 186f, 15f, 9f); line(Color(0xFFE8B58A), 1.6f, 76f, 184f, 76f, 189f); line(Color(0xFFE8B58A), 1.6f, 84f, 184f, 84f, 189f) }
+            if (!rightBusy) { ovalLine(CREAM, LINE, 2.2f, 120f, 186f, 15f, 9f); line(Color(0xFFE8B58A), 1.6f, 116f, 184f, 116f, 189f); line(Color(0xFFE8B58A), 1.6f, 124f, 184f, 124f, 189f) }
+            bez(Color(0xFFFF4FA3), 7f, 74f, 142f, 90f, 152f, 110f, 152f, 126f, 142f)
+            dot(Color(0xFFFFD60A), 100f, 153f, 6.5f); drawCircle(Color(0xFFC99A00), 6.5f, Offset(100f, 153f), style = Stroke(1.8f))
+            line(Color(0xFFC99A00), 1.4f, 96.5f, 153f, 103.5f, 153f)
 
             // Cabeza inclinada sobre el cuello
-            rotate(tilt, Offset(100f, 132f)) {
-                // Orejas
-                poly(ORANGE, 38f, 40f, 78f, 66f, 44f, 92f)
-                poly(ORANGE, 162f, 40f, 122f, 66f, 156f, 92f)
-                poly(PINK, 48f, 55f, 68f, 69f, 50f, 83f)
-                poly(PINK, 152f, 55f, 132f, 69f, 150f, 83f)
-                // Cabeza
-                val head = Path()
-                head.moveTo(36f, 102f)
-                head.cubicTo(36f, 66f, 66f, 52f, 100f, 52f)
-                head.cubicTo(134f, 52f, 164f, 66f, 164f, 102f)
-                head.cubicTo(164f, 136f, 134f, 152f, 100f, 152f)
-                head.cubicTo(66f, 152f, 36f, 136f, 36f, 102f)
-                head.close()
-                drawPath(head, ORANGE)
-                // Hocico y mejillas
-                val muzzle = Path()
-                muzzle.moveTo(100f, 152f)
-                muzzle.cubicTo(70f, 152f, 42f, 136f, 40f, 112f)
-                muzzle.cubicTo(58f, 108f, 82f, 114f, 100f, 134f)
-                muzzle.cubicTo(118f, 114f, 142f, 108f, 160f, 112f)
-                muzzle.cubicTo(158f, 136f, 130f, 152f, 100f, 152f)
-                muzzle.close()
-                drawPath(muzzle, CREAM)
-                // Rubor
-                oval(PINK, 58f, 123f, 9f, 6f, 0.7f)
-                oval(PINK, 142f, 123f, 9f, 6f, 0.7f)
-                // Ojos
-                if (happyEyes) {
-                    bez(INK, 5f, 62f, 104f, 68f, 90f, 78f, 90f, 84f, 104f)
-                    bez(INK, 5f, 116f, 104f, 122f, 90f, 132f, 90f, 138f, 104f)
-                } else if (closedEyes) {
-                    bez(INK, 4.5f, 62f, 98f, 68f, 108f, 78f, 108f, 84f, 98f)
-                    bez(INK, 4.5f, 116f, 98f, 122f, 108f, 132f, 108f, 138f, 98f)
-                } else {
-                    val look = if (pose == MascotPose.THINK) -3f else 0f
-                    val big = if (pose == MascotPose.OOPS) 1.15f else 1f
-                    oval(INK, 72f, 100f, 9f * big, 11f * big)
-                    oval(INK, 128f, 100f, 9f * big, 11f * big)
-                    dot(WHITE, 75f, 96f + look, 3.2f)
-                    dot(WHITE, 131f, 96f + look, 3.2f)
+            rotate(tilt, Offset(100f, 152f)) {
+                // Orejas (la izquierda se mueve a veces)
+                rotate(earTw, Offset(60f, 56f)) {
+                    fillStroke(path { moveTo(34f, 92f); cubicTo(26f, 64f, 28f, 36f, 34f, 22f); cubicTo(37f, 15f, 45f, 16f, 50f, 20f); lineTo(86f, 50f); cubicTo(70f, 54f, 46f, 68f, 34f, 92f); close() }, Brush.verticalGradient(listOf(FUR_TOP, FUR_BOT), 16f, 92f))
+                    drawPath(path { moveTo(42f, 78f); cubicTo(38f, 60f, 38f, 46f, 41f, 36f); cubicTo(42f, 33f, 45f, 33f, 47f, 35f); lineTo(68f, 52f); cubicTo(58f, 56f, 48f, 64f, 42f, 78f); close() }, PINK_IN)
                 }
+                fillStroke(path { moveTo(166f, 92f); cubicTo(174f, 64f, 172f, 36f, 166f, 22f); cubicTo(163f, 15f, 155f, 16f, 150f, 20f); lineTo(114f, 50f); cubicTo(130f, 54f, 154f, 68f, 166f, 92f); close() }, Brush.verticalGradient(listOf(FUR_TOP, FUR_BOT), 16f, 92f))
+                drawPath(path { moveTo(158f, 78f); cubicTo(162f, 60f, 162f, 46f, 159f, 36f); cubicTo(158f, 33f, 155f, 33f, 153f, 35f); lineTo(132f, 52f); cubicTo(142f, 56f, 152f, 64f, 158f, 78f); close() }, PINK_IN)
+
+                // Cabeza
+                val head = path {
+                    moveTo(26f, 108f); cubicTo(26f, 70f, 58f, 48f, 100f, 48f); cubicTo(142f, 48f, 174f, 70f, 174f, 108f)
+                    cubicTo(174f, 142f, 142f, 160f, 100f, 160f); cubicTo(58f, 160f, 26f, 142f, 26f, 108f); close()
+                }
+                drawPath(head, Brush.linearGradient(listOf(FUR_TOP, FUR_BOT), Offset(40f, 48f), Offset(120f, 160f)))
+                drawPath(head, Brush.radialGradient(listOf(Color(0x8CFFFFFF), Color(0x00FFFFFF)), Offset(70f, 66f), 80f))
+                drawPath(head, LINE, style = Stroke(2.6f, join = StrokeJoin.Round))
+                // Rayitas
+                bez(STRIPE, 4.2f, 100f, 52f, 100f, 58f, 100f, 64f, 100f, 69f)
+                line(STRIPE, 4.2f, 85f, 54f, 88f, 67f); line(STRIPE, 4.2f, 115f, 54f, 112f, 67f)
+                line(STRIPE, 3.6f, 30f, 100f, 44f, 100f); line(STRIPE, 3.6f, 31f, 112f, 43f, 112f)
+                line(STRIPE, 3.6f, 170f, 100f, 156f, 100f); line(STRIPE, 3.6f, 169f, 112f, 157f, 112f)
+                // Hocico y mejillas
+                drawPath(path { moveTo(64f, 128f); cubicTo(64f, 114f, 82f, 112f, 100f, 122f); cubicTo(118f, 112f, 136f, 114f, 136f, 128f); cubicTo(136f, 146f, 118f, 156f, 100f, 156f); cubicTo(82f, 156f, 64f, 146f, 64f, 128f); close() }, CREAM)
+                val cheek = Brush.radialGradient(listOf(Color(0xC0FF6FA8), Color(0x00FF6FA8)), Offset(48f, 128f), 15f)
+                drawOval(cheek, Offset(34f, 119f), Size(28f, 18f))
+                drawOval(Brush.radialGradient(listOf(Color(0xC0FF6FA8), Color(0x00FF6FA8)), Offset(152f, 128f), 15f), Offset(138f, 119f), Size(28f, 18f))
+
+                // Ojos
+                val wide = pose == MascotPose.OOPS
+                eye(68f, leftEye, lookX, lookY, if (wide) 4.4f else 6.2f)
+                eye(132f, rightEye, lookX, lookY, if (wide) 4.4f else 6.2f)
+                if (leftEye == Eye.OPEN) { bez(LASH, 2.4f, 52f, 94f, 49f, 91f, 47f, 88f, 45f, 85f); bez(LASH, 2.4f, 54f, 89f, 52f, 85f, 51f, 82f, 50f, 79f) }
+                if (rightEye == Eye.OPEN) { bez(LASH, 2.4f, 148f, 94f, 151f, 91f, 153f, 88f, 155f, 85f); bez(LASH, 2.4f, 146f, 89f, 148f, 85f, 149f, 82f, 150f, 79f) }
+
                 // Nariz y boca
-                poly(INK, 93f, 118f, 107f, 118f, 100f, 127f)
-                when (pose) {
-                    MascotPose.CELEBRATE -> {
-                        val mouth = Path()
-                        mouth.moveTo(84f, 131f)
-                        mouth.cubicTo(88f, 154f, 112f, 154f, 116f, 131f)
-                        mouth.close()
-                        drawPath(mouth, INK)
-                        oval(PINK, 100f, 144f, 8f, 5f)
+                drawPath(path { moveTo(94f, 125f); cubicTo(94f, 122f, 106f, 122f, 106f, 125f); cubicTo(106f, 129f, 101f, 131f, 100f, 132f); cubicTo(99f, 131f, 94f, 129f, 94f, 125f); close() }, NOSE)
+                val mouthC = Color(0xFF7A3A1A)
+                when {
+                    yawn > 0.05f -> {
+                        val h = 5f + 12f * yawn
+                        oval(Color(0xFF3A1020), 100f, 138f + h * 0.4f, 8f + 3f * yawn, h)
+                        oval(Color(0xFFFF7BA5), 100f, 138f + h * 0.8f, 5f, h * 0.45f)
                     }
-                    MascotPose.OOPS -> bez(INK, 3.5f, 86f, 139f, 92f, 131f, 96f, 145f, 100f, 136f).also { bez(INK, 3.5f, 100f, 136f, 104f, 128f, 108f, 144f, 114f, 136f) }
-                    MascotPose.SLEEP -> bez(INK, 3.5f, 90f, 134f, 96f, 138f, 104f, 138f, 110f, 134f)
-                    else -> { bez(INK, 3.5f, 100f, 127f, 100f, 136f, 92f, 140f, 86f, 134f); bez(INK, 3.5f, 100f, 127f, 100f, 136f, 108f, 140f, 114f, 134f) }
+                    pose == MascotPose.CELEBRATE || (reacting && pose != MascotPose.SLEEP) -> {
+                        drawPath(path { moveTo(86f, 134f); cubicTo(90f, 154f, 110f, 154f, 114f, 134f); close() }, Color(0xFF3A1020))
+                        oval(Color(0xFFFF7BA5), 100f, 146f, 7f, 4.2f)
+                    }
+                    pose == MascotPose.OOPS -> { bez(mouthC, 2.8f, 86f, 141f, 91f, 135f, 95f, 146f, 100f, 138f); bez(mouthC, 2.8f, 100f, 138f, 105f, 130f, 109f, 146f, 114f, 138f) }
+                    pose == MascotPose.SLEEP -> { line(mouthC, 2.4f, 100f, 132f, 100f, 135f); quad(mouthC, 2.4f, 92f, 138f, 100f, 142f, 108f, 138f) }
+                    else -> { line(mouthC, 2.4f, 100f, 132f, 100f, 136f); bez(mouthC, 2.4f, 100f, 136f, 98f, 141f, 91f, 142f, 88f, 138f); bez(mouthC, 2.4f, 100f, 136f, 102f, 141f, 109f, 142f, 112f, 138f) }
+                }
+                // Bigotes
+                val wc = Color(0xFF7A4A2A)
+                line(wc, 1.8f, 60f, 128f, 18f, 120f, 0.55f); line(wc, 1.8f, 60f, 133f, 16f, 134f, 0.55f); line(wc, 1.8f, 61f, 138f, 22f, 148f, 0.55f)
+                line(wc, 1.8f, 140f, 128f, 182f, 120f, 0.55f); line(wc, 1.8f, 140f, 133f, 184f, 134f, 0.55f); line(wc, 1.8f, 139f, 138f, 178f, 148f, 0.55f)
+                // Estrellita del pelo
+                withTransform({ translate(150f, 49f) }) {
+                    val st = path {
+                        moveTo(0f, -11f); lineTo(3.2f, -3.6f); lineTo(11.2f, -2.8f); lineTo(5.2f, 2.6f); lineTo(7f, 10.5f); lineTo(0f, 6.3f)
+                        lineTo(-7f, 10.5f); lineTo(-5.2f, 2.6f); lineTo(-11.2f, -2.8f); lineTo(-3.2f, -3.6f); close()
+                    }
+                    drawPath(st, Color(0xFFFFD60A)); drawPath(st, Color(0xFFC99A00), style = Stroke(1.6f, join = StrokeJoin.Round))
                 }
             }
 
-            // Brazo derecho según la pose
+            // Brazos según la pose (después de la cabeza para que se vean)
             when (pose) {
-                MascotPose.WAVE -> {
-                    val w = sin(ph * 2f) * 9f
-                    limb(ORANGE, 18f, 132f, 142f, 156f + w, 104f)
-                    dot(CREAM, 157f + w, 100f, 12f)
-                }
-                MascotPose.CELEBRATE -> { limb(ORANGE, 18f, 132f, 142f, 156f, 96f + bob * 0.2f); dot(CREAM, 156f, 94f + bob * 0.2f, 11f) }
+                MascotPose.WAVE -> { val w = sin(ph * 2f) * 9f; arm(122f, 160f, 150f + w, 114f - abs(w) * 0.3f) }
+                MascotPose.CELEBRATE -> { arm(78f, 160f, 52f, 112f + bob * 0.2f); arm(122f, 160f, 148f, 112f + bob * 0.2f) }
+                MascotPose.THINK -> arm(122f, 160f, 112f, 140f)
+                MascotPose.OOPS -> { arm(76f, 160f, 60f, 136f); arm(124f, 160f, 140f, 136f) }
                 MascotPose.TOOLS -> {
-                    limb(ORANGE, 18f, 132f, 142f, 150f, 158f)
-                    dot(CREAM, 151f, 160f, 11f)
-                    // Llave inglesa
-                    limb(Color(0xFFB9B4C9), 8f, 152f, 158f, 172f, 120f)
-                    dot(Color(0xFFB9B4C9), 174f, 116f, 12f)
-                    dot(ORANGE, 178f, 110f, 5f)
+                    arm(124f, 160f, 148f, 166f)
+                    val steel = Color(0xFFB9B4C9)
+                    line(steel, 8f, 150f, 164f, 172f, 124f); dot(steel, 174f, 120f, 12f); dot(BODY_BOT, 178f, 113f, 5f)
                 }
-                else -> { limb(ORANGE, 18f, 132f, 142f, 144f, 172f); dot(CREAM, 145f, 174f, 11f) }
+                else -> {}
             }
         }
 
         // Extras de cada pose
         when (pose) {
             MascotPose.THINK -> {
-                dot(WHITE, 150f, 54f, 4f, 0.9f)
-                dot(WHITE, 160f, 40f, 6f, 0.9f)
-                oval(WHITE, 176f, 20f, 20f, 15f, 0.95f)
-                label(paint, "?", 176f, 31f, 28f, INK)
+                dot(WHITE, 156f, 52f, 4f, 0.9f); dot(WHITE, 166f, 38f, 6f, 0.9f); oval(WHITE, 178f, 18f, 19f, 14f, 0.95f)
+                label(paint, "?", 178f, 28f, 26f, INK)
             }
             MascotPose.OOPS -> {
-                val drop = Path()
-                drop.moveTo(158f, 62f)
-                drop.cubicTo(150f, 76f, 150f, 86f, 158f, 86f)
-                drop.cubicTo(166f, 86f, 166f, 76f, 158f, 62f)
-                drop.close()
+                val drop = path { moveTo(160f, 62f); cubicTo(152f, 76f, 152f, 86f, 160f, 86f); cubicTo(168f, 86f, 168f, 76f, 160f, 62f); close() }
                 drawPath(drop, Color(0xFF58B7FF))
-                label(paint, "!", 40f, 54f, 30f, Color(0xFFFFD60A))
+                label(paint, "!", 36f, 54f, 30f, Color(0xFFFFD60A))
             }
             MascotPose.SLEEP -> {
-                for (i in 0 until 3) {
+                if (!reacting || react < 0.05f || react > 0.8f) for (i in 0 until 3) {
                     val k = (t + i / 3f) % 1f
-                    val zx = 140f + k * 30f
-                    val zy = 70f - k * 46f
-                    label(paint, "Z", zx, zy, 14f + i * 5f, Color(0xFFBFA8FF).copy(alpha = 1f - k * 0.8f))
+                    label(paint, "Z", 146f + k * 28f, 66f - k * 44f, 14f + i * 5f, Color(0xFFBFA8FF).copy(alpha = 1f - k * 0.8f))
                 }
+                if (startle) label(paint, "!", 160f, 50f, 28f, Color(0xFFFFD60A))
             }
             MascotPose.LOADING -> {
-                for (i in 0 until 3) {
-                    val yy = 26f - abs(sin(ph - i * 0.7f)) * 14f
-                    dot(CONFETTI[(i * 2) % CONFETTI.size], 76f + i * 24f, yy, 7f)
-                }
+                for (i in 0 until 3) dot(CONFETTI[(i * 2) % CONFETTI.size], 76f + i * 24f, 24f - abs(sin(ph - i * 0.7f)) * 14f, 7f)
             }
-            MascotPose.WAVE -> label(paint, "✨", 30f, 50f + s * 3f, 22f, Color(0xFFFFD60A))
+            MascotPose.WAVE -> {
+                star4(Color(0xFFFFD60A), 32f, 52f + s * 3f, 7f)
+                if (burst > 0f) { star4(Color(0xFFFFFFFF), 168f, 78f, 3f + 8f * burst); star4(Color(0xFFFF4FA3), 178f, 56f, 2f + 6f * burst); star4(Color(0xFFFFD60A), 150f, 66f, 2f + 5f * burst) }
+            }
             else -> {}
         }
     }

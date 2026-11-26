@@ -1,19 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Icono monocromo de las notificaciones (Kip, ampliado para que llene el cuadro). -->
+<!-- Generado por generar_iconos.py. Icono monocromo de las notificaciones (cabeza de Kip). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-
-    <group
-        android:pivotX="54"
-        android:pivotY="55"
-        android:scaleX="1.65"
-        android:scaleY="1.65">
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:fillType="evenOdd"
-            android:pathData="M29,24 L47,40 L30,54 Z M79,24 L61,40 L78,54 Z M27,60 C27,45 39,37 54,37 C69,37 81,45 81,60 C81,75 69,86 54,86 C39,86 27,75 27,60 Z M39,58 a4.2,5 0 1,0 8.4,0 a4.2,5 0 1,0 -8.4,0 Z M60.6,58 a4.2,5 0 1,0 8.4,0 a4.2,5 0 1,0 -8.4,0 Z M50.5,69 L57.5,69 L54,73 Z" />
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group android:translateX="-3.000" android:translateY="-1.100" android:scaleX="0.15000" android:scaleY="0.15000">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M34,92 C26,64 28,36 34,22 C37,15 45,16 50,20 L86,50 C70,54 46,68 34,92 Z M166,92 C174,64 172,36 166,22 C163,15 155,16 150,20 L114,50 C130,54 154,68 166,92 Z" />
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M26,108 C26,70 58,48 100,48 C142,48 174,70 174,108 C174,142 142,160 100,160 C58,160 26,142 26,108 Z M57,108 a11,14 0 1,0 22,0 a11,14 0 1,0 -22,0 Z M121,108 a11,14 0 1,0 22,0 a11,14 0 1,0 -22,0 Z M94,125 C94,122 106,122 106,125 C106,129 101,131 100,132 C99,131 94,129 94,125 Z" />
     </group>
 </vector>

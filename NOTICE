@@ -27,3 +27,5 @@ kotlinx.serialization, kotlinx.coroutines (Apache 2.0).
 
 Servicios online / Online services: Pexels, Pixabay, Unsplash, Coverr, GIPHY, KLIPY, Jamendo, Freesound, Openverse, NASA.
 Cada contenido conserva su licencia y autoria / Each item keeps its own license and attribution.
+
+Música de la demo (assets/demo/demo_music.wav): composición sintetizada por el propio proyecto (generar_musica_demo.py), sin licencias de terceros.

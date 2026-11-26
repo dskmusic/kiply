@@ -20,9 +20,9 @@
 
 </div>
 
-<!-- Capturas: sube tus imágenes a docs/screenshots/ con estos nombres -->
 <p align="center">
-<img src="docs/screenshots/kiply01.jpg" width="23%"> <img src="docs/screenshots/kiply02.jpg" width="23%"> <img src="docs/screenshots/kiply03.jpg" width="23%"> <img src="docs/screenshots/kiply04.jpg" width="23%">
+<img src="docs/screenshots/kiply01.jpg" width="23%" alt="Tutorial de bienvenida con Kip"> <img src="docs/screenshots/kiply02.jpg" width="23%" alt="Pantalla principal"> <img src="docs/screenshots/kiply03.jpg" width="23%" alt="Editor de proyecto"> <img src="docs/screenshots/kiply04.jpg" width="23%" alt="Vídeo mágico">
+<br><sub>Tutorial de inicio · Pantalla principal · Editor de proyecto · Vídeo mágico</sub>
 </p>
 
 ## ¿Qué es Kiply?
@@ -34,7 +34,7 @@ montar vídeos sin complicaciones). Sin cuentas, sin anuncios, sin analítica: t
 - 🛠️ **Modo Pro** (Ajustes): fotogramas clave con curvas, varias capas, color completo, velocidad con rampas, máscaras y audio detallado.
 - 🎀 **Pegatinas protagonistas**: emojis, pack propio de Kiply (caritas, corazones, animales…), GIFs online y tus imágenes; se arrastran, giran, animan y siguen **un camino dibujado con el dedo**.
 - ✨ **Plantillas de texto animadas** (neón, cómic, meme, gaming…) con fuentes libres.
-- 🪄 **Asistente mágico**: elige fotos, un estilo (Kawaii, Meme, Baile, Vlog, Mascotas, Amigas, Antes y después, DIY…) y una música; Kiply monta el vídeo al ritmo.
+- 🪄 **Vídeo mágico**: elige fotos, un estilo (Kawaii, Meme, Baile, Vlog, Mascotas, Amigas, Antes y después, DIY…) y una música; Kiply monta el vídeo al ritmo.
 - 🎞️ Línea de tiempo multipista, transiciones, filtros, efectos, música, narración y exportación en segundo plano (MP4 y GIF).
 - 🔎 **Importar online** con **filtro seguro siempre activo**: Pexels, Pixabay, Unsplash, Coverr, GIPHY, KLIPY, Jamendo, Freesound, Openverse y NASA.
 - 🦊 **Kip**, la mascota, dibujada por código.
