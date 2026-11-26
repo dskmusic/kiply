@@ -35,6 +35,23 @@ On the home screen, below your projects, you will find **Ideas to start**: ready
 
 Everything else stays as it is.
 
+## Morph: one photo turns into another
+
+Make one face really turn into another, not just fade!
+
+1. Tap **Morph** in the bottom bar and pick **2 or more photos** (front-facing faces work best).
+2. Choose **Slow zoom** (a gentle zoom in) and/or **Back and forth** (returns to the first photo), then tap **Create**.
+3. Kiply finds the face in each photo and moves eyes, nose and mouth to match. The morph shows up on your timeline as a normal clip: add filters, text and stickers, and put music under it.
+
+**Can't find a face?** This happens with objects, pets or side views. The editor opens so you can place the points yourself.
+
+**Editing a morph:** tap the clip and press **Edit morph**.
+- **Points:** tap to put a point on every photo, then drag it on each photo to the same spot (eye on eye, nose on nose). Long-press a point to delete it.
+- **Framing:** pinch, rotate and drag to frame each photo.
+- At the bottom you can change how long each photo holds still and turn on **Back and forth**.
+
+Everything happens on your phone: your photos are never sent anywhere.
+
 ---
 
 # {icon:AutoAwesome} 2. Magic video

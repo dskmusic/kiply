@@ -35,6 +35,23 @@ En la pantalla de inicio, debajo de tus proyectos, están las **Ideas para empez
 
 Todo lo demás se queda como está.
 
+## Morph: una foto se convierte en otra
+
+¡Haz que una cara se transforme en otra de verdad, no solo con un fundido!
+
+1. Pulsa **Morph** en la barra de abajo y elige **2 fotos o más** (las caras de frente salen mejor).
+2. Decide si quieres **Zoom lento** (un acercamiento suave) y/o **Ida y vuelta** (vuelve a la primera foto) y pulsa **Crear**.
+3. Kiply encuentra la cara de cada foto y mueve ojos, nariz y boca para que encajen. El morph aparece en tu línea de tiempo como un clip más: puedes ponerle filtros, textos y pegatinas, y añadir música.
+
+**¿No encuentra una cara?** Pasa con objetos, mascotas o caras de lado. Entonces se abre el editor para que pongas los puntos tú.
+
+**Editar un morph:** toca el clip y pulsa **Editar morph**.
+- **Puntos:** toca para poner un punto en todas las fotos y arrástralo en cada una hasta el mismo sitio (ojo con ojo, nariz con nariz). Mantén pulsado un punto para borrarlo.
+- **Encuadre:** pellizca, gira y arrastra para encuadrar cada foto.
+- Abajo puedes cambiar cuánto se queda cada foto quieta y activar **Ida y vuelta**.
+
+Todo se hace en tu móvil: tus fotos no se envían a ningún sitio.
+
 ---
 
 # {icon:AutoAwesome} 2. Vídeo mágico

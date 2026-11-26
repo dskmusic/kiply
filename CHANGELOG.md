@@ -1,6 +1,7 @@
 # Cambios
 
 ## Próxima versión
+- Morph: elige 2 fotos o más y se transforman una en otra de verdad (caras detectadas en el móvil con MediaPipe, ojos con ojos). Si no hay cara, editor de puntos y encuadre. Zoom lento e ida y vuelta opcionales. Nueva sección en la ayuda.
 - Kip ahora es una gatita, con animaciones y reacciones al toque (guiña y salta; la que duerme se despierta).
 - Nuevo icono: gatita sobre un negativo de película. Pantalla de ayuda reescrita para peques, con Kip.
 - Dibujar camino para cualquier elemento animable (pegatinas, textos, capas de medios). En modo Pro pregunta si ajustar el movimiento al cambiar la duración; en modo Fácil lo hace solo y no muestra los rombos.

@@ -56,6 +56,7 @@ import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Diamond
 import androidx.compose.material.icons.filled.EmojiEmotions
+import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.FastRewind
 import androidx.compose.material.icons.filled.FilterVintage
 import androidx.compose.material.icons.filled.GraphicEq
@@ -137,7 +138,7 @@ private class ToolDef(val id: String, val icon: ImageVector, val label: Int, val
 
 /** Herramientas visibles en modo Fácil (sin clip y con clip seleccionado). El resto es solo del modo Pro. */
 private val EASY_TOOLS = setOf(
-    "add", "text", "templates", "stickers", "audio", "voiceover", "adjlayer", "fxlayer", "canvas",
+    "add", "text", "templates", "stickers", "audio", "voiceover", "morph", "morphedit", "adjlayer", "fxlayer", "canvas",
     "replace", "split", "delete", "dup", "speed", "volume", "animation", "filter", "adjust", "effects", "transition", "crop", "freeze",
 )
 
@@ -159,6 +160,7 @@ fun EditorScreen(container: AppContainer, projectId: String, onExit: () -> Unit,
     var pick by remember { mutableStateOf<PickRequest?>(null) }
     var fadeAsk by remember { mutableStateOf<Boolean?>(null) }
     var exporting by remember { mutableStateOf(false) }
+    var morphPaths by remember { mutableStateOf<List<String>?>(null) }
     var splitAsk by remember { mutableStateOf(false) }
     val appSettings by container.settings.flow.collectAsState()
     val pro = appSettings.proMode
@@ -228,6 +230,12 @@ fun EditorScreen(container: AppContainer, projectId: String, onExit: () -> Unit,
         ToolDef("stickers", Icons.Default.EmojiEmotions, R.string.stickers),
         ToolDef("subtitles", Icons.Default.Subtitles, R.string.subtitles),
         ToolDef("voiceover", Icons.Default.Mic, R.string.voice_over),
+        ToolDef("morph", Icons.Default.Face, R.string.tool_morph) {
+            pick = PickRequest(PickKind.MEDIA, AddTarget.MAIN, multi = true) { ps ->
+                val im = ps.filter { com.dskmusic.kiply.media.Importer.typeOf(it) == com.dskmusic.kiply.media.MediaType.IMAGE }
+                if (im.size < 2) vm.toast(vm.str(R.string.morph_need2)) else morphPaths = im
+            }
+        },
         ToolDef("adjlayer", Icons.Default.Layers, R.string.tool_looks) { vm.addAdjustLayer(); vm.tool.value = "filter" },
         // Sin clip seleccionado: efectos sobre todo el proyecto, como capa independiente (los de clip están al seleccionar uno).
         ToolDef("fxlayer", Icons.Default.Bolt, R.string.effects) { vm.addEffectLayer(); vm.tool.value = "effects" },
@@ -243,6 +251,7 @@ fun EditorScreen(container: AppContainer, projectId: String, onExit: () -> Unit,
         add(ToolDef("delete", Icons.Default.Delete, R.string.delete) { vm.deleteSelected() })
         add(ToolDef("dup", Icons.Default.ContentCopy, R.string.duplicate) { vm.edit(R.string.hist_duplicate) { it.duplicateClip(clip.id) } })
         if (clip.kind == ClipKind.TEXT) { add(ToolDef("text", Icons.Default.TextFields, R.string.text)); add(ToolDef("templates", Icons.Default.AutoAwesome, R.string.templates)) }
+        if (clip.morph != null) add(ToolDef("morphedit", Icons.Default.Face, R.string.morph_edit) { vm.morphEdit.value = clip.id })
         if (clip.kind == ClipKind.STICKER) add(ToolDef("stickers", Icons.Default.EmojiEmotions, R.string.stickers))
         if (clip.hasTimedMedia) add(ToolDef("speed", Icons.Default.Speed, R.string.speed))
         if (clip.kind == ClipKind.AUDIO || (clip.kind == ClipKind.VIDEO && clip.media?.hasAudio == true)) {
@@ -513,6 +522,9 @@ fun EditorScreen(container: AppContainer, projectId: String, onExit: () -> Unit,
         },
         confirmButton = {},
     )
+    morphPaths?.let { ps -> MorphOptionsDialog(vm, ps) { morphPaths = null } }
+    val morphEditId by vm.morphEdit.collectAsState()
+    morphEditId?.let { id -> MorphEditorDialog(vm, id) { vm.morphEdit.value = null } }
     if (exporting) ExportDialog(container, p, position, onDismiss = { exporting = false }, onSetCover = { t -> vm.edit(R.string.hist_cover) { it.copy(coverUs = t) }; vm.toast(vm.str(R.string.cover_set)) })
 }
 

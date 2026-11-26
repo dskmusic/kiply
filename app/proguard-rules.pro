@@ -16,3 +16,14 @@
 # --- Trazas legibles en el registro de errores
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+
+# --- MediaPipe (puntos de la cara para el Morph): usa JNI y busca clases por nombre
+-keep class com.google.mediapipe.** { *; }
+-keep class com.google.protobuf.** { *; }
+# Flogger (lo usa MediaPipe) busca su clase en la pila por nombre: no se renombra ni se inserta en linea.
+-keep class com.google.common.flogger.** { *; }
+-dontwarn com.google.common.flogger.**
+-dontwarn com.google.mediapipe.**
+-dontwarn com.google.protobuf.**
+-dontwarn javax.lang.model.**
+-dontwarn autovalue.shaded.**
