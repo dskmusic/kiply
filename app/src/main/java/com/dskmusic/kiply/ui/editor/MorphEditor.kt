@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,6 +23,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material3.FilterChip
@@ -74,6 +76,7 @@ fun MorphEditorDialog(vm: EditorViewModel, clipId: String, onDismiss: () -> Unit
     val base = MorphMath.baseOf(spec)
     val bitmaps = remember(initial) { initial.images.map { BitmapFactory.decodeFile(it.path) } }
     val cnt = spec.images[0].pts.size / 2
+    val landscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
 
     // Deshacer / rehacer: copias del morph entero. Los gestos continuos (encuadre, deslizador) se agrupan en una sola entrada.
     val undo = remember { mutableStateListOf<MorphSpec>() }
@@ -88,7 +91,7 @@ fun MorphEditorDialog(vm: EditorViewModel, clipId: String, onDismiss: () -> Unit
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val header: @Composable () -> Unit = {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     TextButton(onDismiss) { Text(stringResource(R.string.cancel)) }
                     Text(stringResource(R.string.morph_edit), style = MaterialTheme.typography.titleMedium)
@@ -104,10 +107,12 @@ fun MorphEditorDialog(vm: EditorViewModel, clipId: String, onDismiss: () -> Unit
                     IconButton(::doUndo, enabled = undo.isNotEmpty()) { Icon(Icons.AutoMirrored.Filled.Undo, stringResource(R.string.undo)) }
                     IconButton(::doRedo, enabled = redo.isNotEmpty()) { Icon(Icons.AutoMirrored.Filled.Redo, stringResource(R.string.redo)) }
                 }
+            }
+            val canvasBlock: @Composable (Modifier) -> Unit = { mod ->
                 val img = spec.images[cur]
                 val bmp = bitmaps[cur]
                 // La foto ocupa solo el hueco que dejan los controles (sin desbordar); los controles quedan debajo.
-                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Box(mod.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Canvas(
                     Modifier.aspectRatio(ar).clipToBounds()
                         .pointerInput(frameMode, cur) {
@@ -183,6 +188,8 @@ fun MorphEditorDialog(vm: EditorViewModel, clipId: String, onDismiss: () -> Unit
                     }
                 }
                 }
+            }
+            val footer: @Composable () -> Unit = {
                 Text(
                     stringResource(if (frameMode) R.string.morph_hint_frame else R.string.morph_hint_points, cnt - base),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -191,6 +198,19 @@ fun MorphEditorDialog(vm: EditorViewModel, clipId: String, onDismiss: () -> Unit
                 Slider(spec.hold, { pushMerged(); spec = spec.copy(hold = it) }, valueRange = 0f..1f)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(stringResource(R.string.morph_ping)); Switch(spec.pingPong, { push(); spec = spec.copy(pingPong = it) })
+                }
+            }
+            if (landscape) {
+                // Horizontal: la foto a la izquierda y los controles en una columna a la derecha.
+                Row(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    canvasBlock(Modifier.weight(1f).fillMaxHeight())
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) { header(); footer() }
+                }
+            } else {
+                Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    header()
+                    canvasBlock(Modifier.weight(1f))
+                    footer()
                 }
             }
         }
