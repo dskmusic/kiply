@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kip, la mascota de Kiply (zorrito), dentro de la zona segura del icono adaptativo (centro de 66 dp). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Orejas -->
+    <path
+        android:fillColor="#FFFF8A3D"
+        android:pathData="M29,24 L47,40 L30,54 Z" />
+    <path
+        android:fillColor="#FFFF8A3D"
+        android:pathData="M79,24 L61,40 L78,54 Z" />
+    <path
+        android:fillColor="#FFFF9EB5"
+        android:pathData="M33,31 L42,40 L34,47 Z" />
+    <path
+        android:fillColor="#FFFF9EB5"
+        android:pathData="M75,31 L66,40 L74,47 Z" />
+
+    <!-- Cabeza -->
+    <path
+        android:fillColor="#FFFF8A3D"
+        android:pathData="M27,60 C27,45 39,37 54,37 C69,37 81,45 81,60 C81,75 69,86 54,86 C39,86 27,75 27,60 Z" />
+
+    <!-- Hocico y mejillas crema -->
+    <path
+        android:fillColor="#FFFFF1D6"
+        android:pathData="M54,86 C41,86 29,77 29,65 C38,62 47,66 54,75 C61,66 70,62 79,65 C79,77 67,86 54,86 Z" />
+
+    <!-- Rubor -->
+    <path
+        android:fillColor="#99FF6FB5"
+        android:pathData="M31,66 a4,3 0 1,0 8,0 a4,3 0 1,0 -8,0 Z" />
+    <path
+        android:fillColor="#99FF6FB5"
+        android:pathData="M69,66 a4,3 0 1,0 8,0 a4,3 0 1,0 -8,0 Z" />
+
+    <!-- Ojos con brillo -->
+    <path
+        android:fillColor="#FF2B2140"
+        android:pathData="M39,58 a4.2,5 0 1,0 8.4,0 a4.2,5 0 1,0 -8.4,0 Z" />
+    <path
+        android:fillColor="#FF2B2140"
+        android:pathData="M60.6,58 a4.2,5 0 1,0 8.4,0 a4.2,5 0 1,0 -8.4,0 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M42,56 a1.4,1.6 0 1,0 2.8,0 a1.4,1.6 0 1,0 -2.8,0 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M63.6,56 a1.4,1.6 0 1,0 2.8,0 a1.4,1.6 0 1,0 -2.8,0 Z" />
+
+    <!-- Nariz y sonrisa -->
+    <path
+        android:fillColor="#FF2B2140"
+        android:pathData="M50.5,69 L57.5,69 L54,73 Z" />
+    <path
+        android:strokeColor="#FF2B2140"
+        android:strokeWidth="1.4"
+        android:strokeLineCap="round"
+        android:pathData="M49,76 C51,79 53,79 54,76 C55,79 57,79 59,76" />
+</vector>

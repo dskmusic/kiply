@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icono monocromo de las notificaciones (Kip, ampliado para que llene el cuadro). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <group
+        android:pivotX="54"
+        android:pivotY="55"
+        android:scaleX="1.65"
+        android:scaleY="1.65">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M29,24 L47,40 L30,54 Z M79,24 L61,40 L78,54 Z M27,60 C27,45 39,37 54,37 C69,37 81,45 81,60 C81,75 69,86 54,86 C39,86 27,75 27,60 Z M39,58 a4.2,5 0 1,0 8.4,0 a4.2,5 0 1,0 -8.4,0 Z M60.6,58 a4.2,5 0 1,0 8.4,0 a4.2,5 0 1,0 -8.4,0 Z M50.5,69 L57.5,69 L54,73 Z" />
+    </group>
+</vector>
