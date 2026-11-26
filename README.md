@@ -1,8 +1,8 @@
 <div align="center">
 
-# 🦊 Kiply by DSK
+# 🐱 Kiply by DSK
 
-**A powerful yet very easy video editor for Android. With stickers, animated text and a little fox called Kip.**
+**A powerful yet very easy video editor for Android. With stickers, animated text and a little cat called Kip.**
 
 ![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)
@@ -36,7 +36,7 @@ A **native** Android video editor made for 10–14 year olds (and anyone who wan
 - 🪄 **Magic video**: pick photos, a style (Kawaii, Meme, Dance, Vlog, Pets, Friends, Before & after, DIY…) and music; Kiply cuts the video to the beat.
 - 🎞️ Multitrack timeline, transitions, filters, effects, music, voice-over and background export (MP4 and GIF).
 - 🔎 **Online import** with an **always-on safe filter**: Pexels, Pixabay, Unsplash, Coverr, GIPHY, KLIPY, Jamendo, Freesound, Openverse and NASA.
-- 🦊 **Kip**, the mascot, drawn in code.
+- 🐱 **Kip**, the cat mascot, drawn in code (she reacts when you tap her!).
 
 ## API keys (online resources)
 

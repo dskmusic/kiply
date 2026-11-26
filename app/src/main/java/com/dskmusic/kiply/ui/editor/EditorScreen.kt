@@ -160,7 +160,6 @@ fun EditorScreen(container: AppContainer, projectId: String, onExit: () -> Unit,
     var splitAsk by remember { mutableStateOf(false) }
     val appSettings by container.settings.flow.collectAsState()
     val pro = appSettings.proMode
-    var demoNotice by remember { mutableStateOf(true) }
     var message by remember { mutableStateOf<String?>(null) }
 
     // Imagen de muestra de las vistas previas: la elegida en Ajustes o, con el modo aleatorio, una nueva cada vez que se abre el editor.
@@ -199,14 +198,6 @@ fun EditorScreen(container: AppContainer, projectId: String, onExit: () -> Unit,
         return
     }
     ScrollHints.container = vm.container
-    // Proyecto demo: lleva muchas capas y efectos a la vez; se avisa y se ofrece renderizarlo (exportarlo) para verlo fluido.
-    if (p.demo && demoNotice) androidx.compose.material3.AlertDialog(
-        onDismissRequest = { demoNotice = false },
-        title = { Text(stringResource(R.string.demo_notice_title)) },
-        text = { Text(stringResource(R.string.demo_notice_body)) },
-        confirmButton = { androidx.compose.material3.TextButton({ demoNotice = false; vm.player.pause(); exporting = true }) { Text(stringResource(R.string.demo_render)) } },
-        dismissButton = { androidx.compose.material3.TextButton({ demoNotice = false }) { Text(stringResource(R.string.demo_continue)) } },
-    )
     ScrollHints.projectId = p.id
     val clip: Clip? = selection.firstOrNull()?.let { p.clip(it) }
     val track = clip?.let { p.trackOf(it.id) }

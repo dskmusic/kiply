@@ -1,8 +1,8 @@
 <div align="center">
 
-# 🦊 Kiply by DSK
+# 🐱 Kiply by DSK
 
-**Editor de vídeo para Android, potente y muy fácil de usar. Con pegatinas, textos animados y un zorrito llamado Kip.**
+**Editor de vídeo para Android, potente y muy fácil de usar. Con pegatinas, textos animados y una gatita llamada Kip.**
 
 ![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)
@@ -37,7 +37,7 @@ montar vídeos sin complicaciones). Sin cuentas, sin anuncios, sin analítica: t
 - 🪄 **Vídeo mágico**: elige fotos, un estilo (Kawaii, Meme, Baile, Vlog, Mascotas, Amigas, Antes y después, DIY…) y una música; Kiply monta el vídeo al ritmo.
 - 🎞️ Línea de tiempo multipista, transiciones, filtros, efectos, música, narración y exportación en segundo plano (MP4 y GIF).
 - 🔎 **Importar online** con **filtro seguro siempre activo**: Pexels, Pixabay, Unsplash, Coverr, GIPHY, KLIPY, Jamendo, Freesound, Openverse y NASA.
-- 🦊 **Kip**, la mascota, dibujada por código.
+- 🐱 **Kip**, la gatita mascota, dibujada por código (¡reacciona cuando la tocas!).
 
 ## Claves de API (recursos online)
 

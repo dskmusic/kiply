@@ -1519,10 +1519,6 @@
     <string name="fx_color_vignette">Color vignette</string>
     <string name="fx_gradient_map">Gradient map</string>
     <string name="fx_led_screen">LED screen</string>
-    <string name="demo_notice_title">Demo project</string>
-    <string name="demo_notice_body">This project combines many effects, layers and videos at once, so playback in the editor may stutter at some points. To watch it smoothly we recommend rendering (exporting) it.</string>
-    <string name="demo_continue">Continue</string>
-    <string name="demo_render">Render</string>
     <string name="api_no_key_hint">This build has no key for this service. Get a free one and paste it below.</string>
     <string name="api_site">Website</string>
     <string name="api_get_key">Get API key</string>
@@ -1579,7 +1575,7 @@
     <string name="stk_draw_path">Draw a path</string>
     <string name="stk_path_hint">Draw with your finger where it moves</string>
     <string name="stk_path_done">Done ✓</string>
-    <string name="home_hello">Hi! What shall we create today?</string>
+    <string name="home_hello">Wassup, wat we makin?</string>
     <string name="new_video">New video</string>
     <string name="camera">Camera</string>
     <string name="pro_mode">Pro mode</string>

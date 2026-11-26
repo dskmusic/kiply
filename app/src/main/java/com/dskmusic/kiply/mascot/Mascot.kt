@@ -98,19 +98,36 @@ fun MascotView(pose: MascotPose, modifier: Modifier = Modifier.size(160.dp), ani
     // Reacción al toque: progreso 0..1 (-1 = ninguna).
     var react by remember { mutableFloatStateOf(-1f) }
     var taps by remember { mutableIntStateOf(0) }
+    var kind by remember { mutableIntStateOf(0) }
+    var seed by remember { mutableIntStateOf(0) }
     LaunchedEffect(taps) {
         if (taps > 0) {
-            animate(0f, 1f, animationSpec = tween(if (pose == MascotPose.SLEEP) 4200 else 1000, easing = LinearEasing)) { v, _ -> react = v }
+            animate(0f, 1f, animationSpec = tween(reactMs(pose, kind), easing = LinearEasing)) { v, _ -> react = v }
             react = -1f
         }
     }
     val paint = remember { android.graphics.Paint().apply { isAntiAlias = true; typeface = android.graphics.Typeface.DEFAULT_BOLD; textAlign = android.graphics.Paint.Align.CENTER } }
     var m = modifier.semantics { contentDescription = "Kip" }
-    if (interactive) m = m.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { if (react < 0f) taps++ }
+    if (interactive) m = m.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { if (react < 0f) { kind = nextKind(pose, kind); seed = Random.nextInt(1000); taps++ } }
     Canvas(m) {
-        drawKip(pose, if (animated) tState.value else 0f, blink, react, paint)
+        drawKip(pose, if (animated) tState.value else 0f, blink, react, kind, seed, paint)
     }
 }
+
+private const val WAVE_KINDS = 8
+private const val SLEEP_KINDS = 7
+private val DREAMS = listOf("🐟", "💖", "⭐", "🎀", "🧶", "🍰")
+
+/** Elige al azar una reacción distinta de la anterior. */
+private fun nextKind(pose: MascotPose, last: Int): Int {
+    val n = if (pose == MascotPose.SLEEP) SLEEP_KINDS else WAVE_KINDS
+    val k = Random.nextInt(n)
+    return if (k == last) (k + 1 + Random.nextInt(n - 1)) % n else k
+}
+
+private fun reactMs(pose: MascotPose, kind: Int): Int =
+    if (pose == MascotPose.SLEEP) intArrayOf(4200, 3600, 3800, 3400, 3200, 3000, 3200)[kind % SLEEP_KINDS]
+    else intArrayOf(1000, 1300, 1400, 1800, 1500, 1500, 1800, 1300)[kind % WAVE_KINDS]
 
 /** Kip con un globo de texto: para mensajes amables, estados vacíos y errores sin jerga. */
 @Composable
@@ -166,6 +183,15 @@ private fun DrawScope.star4(c: Color, cx: Float, cy: Float, r: Float) {
     drawPath(p, c)
 }
 
+private fun DrawScope.heart(cx: Float, cy: Float, sz: Float, c: Color, a: Float) {
+    val p = Path()
+    p.moveTo(cx, cy + sz * 0.9f)
+    p.cubicTo(cx - sz * 1.6f, cy - sz * 0.1f, cx - sz * 0.9f, cy - sz * 1.3f, cx, cy - sz * 0.45f)
+    p.cubicTo(cx + sz * 0.9f, cy - sz * 1.3f, cx + sz * 1.6f, cy - sz * 0.1f, cx, cy + sz * 0.9f)
+    p.close()
+    drawPath(p, c, alpha = a.coerceIn(0f, 1f))
+}
+
 private fun DrawScope.label(paint: android.graphics.Paint, s: String, x: Float, y: Float, size: Float, c: Color) {
     paint.textSize = size
     paint.color = c.toArgb()
@@ -209,7 +235,7 @@ private fun DrawScope.eye(cx: Float, kind: Eye, lookX: Float, lookY: Float, pupi
     }
 }
 
-private fun DrawScope.drawKip(pose: MascotPose, t: Float, blink: Boolean, react: Float, paint: android.graphics.Paint) {
+private fun DrawScope.drawKip(pose: MascotPose, t: Float, blink: Boolean, react: Float, kind: Int, seed: Int, paint: android.graphics.Paint) {
     val u = size.minDimension / 200f
     val ox = (size.width - 200f * u) / 2f
     val oy = (size.height - 200f * u) / 2f
@@ -239,34 +265,119 @@ private fun DrawScope.drawKip(pose: MascotPose, t: Float, blink: Boolean, react:
     var squash = 1f
     var burst = 0f
     var startle = false
+    var armMode = 0          // 1 = los dos brazos arriba (estirarse), 2 = patita a la boca (beso), 3 = patita al ojo (frotarse)
+    var openMouth = false
+    var wideEyes = false
+    var spin = 0f
+    var hearts = 0f          // 0..1: corazoncitos que suben
+    var dream = 0f           // 0..1: globo de sueño
+    var puff = 0f            // estornudo: estrellitas
+    var surprise = false
+    var smileSleep = false
+    var snore = false
+    var emoji = ""
     if (blink && leftEye == Eye.OPEN) { leftEye = Eye.SLEEP; rightEye = Eye.SLEEP }
 
+    val pi = PI.toFloat()
     if (reacting && pose != MascotPose.SLEEP) {
-        // Guiño + salto
-        bob += -sin(PI.toFloat() * min(1f, react / 0.75f)) * 24f
-        if (react > 0.12f && react < 0.85f) { rightEye = Eye.HAPPY; leftEye = Eye.OPEN }
-        burst = sin(PI.toFloat() * react)
-        squash = 1f - 0.06f * sin(PI.toFloat() * (react / 0.15f).coerceIn(0f, 1f))
+        val r = react
+        when (kind % WAVE_KINDS) {
+            0 -> { // guiño + salto
+                bob += -sin(pi * min(1f, r / 0.75f)) * 24f
+                if (r > 0.12f && r < 0.85f) { rightEye = Eye.HAPPY; leftEye = Eye.OPEN }
+                burst = sin(pi * r); openMouth = true
+                squash = 1f - 0.06f * sin(pi * (r / 0.15f).coerceIn(0f, 1f))
+            }
+            1 -> { // voltereta con giro completo
+                spin = 360f * smooth(r)
+                bob += -sin(pi * r) * 26f
+                if (r in 0.2f..0.8f) { leftEye = Eye.HAPPY; rightEye = Eye.HAPPY }
+                openMouth = true
+            }
+            2 -> { // risita: botecitos, ojos cerrados y corazoncitos
+                bob += -abs(sin(r * 3f * pi)) * 12f
+                tilt += sin(r * 8f * pi) * 5f
+                leftEye = Eye.HAPPY; rightEye = Eye.HAPPY; openMouth = true; hearts = r
+            }
+            3 -> { // mira a todos lados
+                lookX = sin(r * 4f * pi)
+                lookY = if (r > 0.65f) -0.7f else 0f
+                tilt += sin(r * 4f * pi) * 4f
+            }
+            4 -> { // achís
+                if (r < 0.45f) { val g = r / 0.45f; squash = 1f - 0.07f * g; tilt += -7f * g; leftEye = Eye.SLEEP; rightEye = Eye.SLEEP }
+                else if (r < 0.62f) { val g = (r - 0.45f) / 0.17f; bob += -sin(pi * g) * 10f; tilt += 11f * sin(pi * g); leftEye = Eye.SLEEP; rightEye = Eye.SLEEP; openMouth = true; puff = g }
+                else puff = max(0f, 1f - (r - 0.62f) * 2.5f)
+            }
+            5 -> { // negar con la cabeza
+                tilt += sin(r * 6f * pi) * 10f * (1f - r)
+                lookX = sin(r * 6f * pi) * 0.8f
+            }
+            6 -> { // beso volado
+                armMode = 2
+                if (r in 0.15f..0.7f) { leftEye = Eye.HAPPY; rightEye = Eye.HAPPY }
+                tilt += -5f * sin(pi * r)
+                hearts = if (r > 0.35f) (r - 0.35f) / 0.65f else 0f
+            }
+            else -> { // sorpresa
+                val g = sin(pi * min(1f, r / 0.85f))
+                bob += -g * 14f; wideEyes = true; surprise = true; squash = 1f + 0.04f * g
+            }
+        }
     }
     if (reacting && pose == MascotPose.SLEEP) {
         val r = react
-        val awake = smooth(r / 0.1f) * (1f - smooth((r - 0.72f) / 0.2f))
-        tilt = 13f * (1f - awake)
-        bob = 8f * (1f - awake) + s * 1.2f
-        when {
-            r < 0.45f -> { leftEye = Eye.OPEN; rightEye = Eye.OPEN }
-            r < 0.7f -> { leftEye = Eye.HAPPY; rightEye = Eye.HAPPY }   // bostezo: ojos apretados
-            r < 0.8f -> { leftEye = Eye.OPEN; rightEye = Eye.OPEN }
-            else -> { leftEye = Eye.SLEEP; rightEye = Eye.SLEEP }
+        when (kind % SLEEP_KINDS) {
+            0 -> { // despierta, mira a los lados, bosteza y se duerme otra vez
+                val awake = smooth(r / 0.1f) * (1f - smooth((r - 0.72f) / 0.2f))
+                tilt = 13f * (1f - awake)
+                bob = 8f * (1f - awake) + s * 1.2f
+                when {
+                    r < 0.45f -> { leftEye = Eye.OPEN; rightEye = Eye.OPEN }
+                    r < 0.7f -> { leftEye = Eye.HAPPY; rightEye = Eye.HAPPY }   // bostezo: ojos apretados
+                    r < 0.8f -> { leftEye = Eye.OPEN; rightEye = Eye.OPEN }
+                    else -> { leftEye = Eye.SLEEP; rightEye = Eye.SLEEP }
+                }
+                startle = r < 0.12f
+                if (startle) bob += -sin(pi * (r / 0.12f)) * 12f
+                if (r in 0.12f..0.45f) lookX = -sin(((r - 0.12f) / 0.33f) * 2f * pi)   // izquierda y derecha
+                if (r in 0.45f..0.7f) { yawn = sin(pi * (r - 0.45f) / 0.25f); squash = 1f + 0.05f * yawn }
+            }
+            1 -> { // sueña (sigue dormida): globo con un dibujito
+                smileSleep = true
+                dream = smooth(r / 0.15f) * (1f - smooth((r - 0.85f) / 0.15f))
+                emoji = DREAMS[seed % DREAMS.size]
+            }
+            2 -> { // sobresalto, se frota el ojo y se vuelve a dormir
+                val awake = smooth(r / 0.08f) * (1f - smooth((r - 0.8f) / 0.18f))
+                tilt = 13f * (1f - awake)
+                bob = 8f * (1f - awake) + s * 1.2f
+                if (r < 0.15f) { leftEye = Eye.OPEN; rightEye = Eye.OPEN; wideEyes = true; surprise = true; bob += -sin(pi * r / 0.15f) * 14f }
+                else if (r < 0.5f) { armMode = 3; leftEye = Eye.HAPPY; rightEye = Eye.HAPPY }
+                else if (r < 0.8f) { leftEye = Eye.OPEN; rightEye = Eye.OPEN; lookX = sin((r - 0.5f) / 0.3f * 2f * pi) }
+            }
+            3 -> { // se estira
+                val awake = smooth(r / 0.12f) * (1f - smooth((r - 0.8f) / 0.18f))
+                tilt = 13f * (1f - awake)
+                bob = 8f * (1f - awake) + s * 1.2f
+                if (r in 0.1f..0.7f) { armMode = 1; leftEye = Eye.HAPPY; rightEye = Eye.HAPPY; yawn = sin(pi * (r - 0.1f) / 0.6f); squash = 1f + 0.05f * yawn }
+            }
+            4 -> { // duerme a ratitos: abre los ojos dos veces
+                tilt = 13f - 9f * sin(pi * r)
+                if (r in 0.18f..0.3f || r in 0.5f..0.64f) { leftEye = Eye.OPEN; rightEye = Eye.OPEN; lookX = if (r < 0.4f) -0.5f else 0.5f }
+            }
+            5 -> { // ronronea: vibra y salen corazones
+                smileSleep = true; bob += sin(r * 90f) * 1.1f; hearts = r
+            }
+            else -> { // ronca fuerte
+                squash = 1f + 0.06f * sin(r * 6f * pi)
+                snore = true
+            }
         }
-        startle = r < 0.12f
-        if (startle) bob += -sin(PI.toFloat() * (r / 0.12f)) * 12f
-        if (r in 0.12f..0.45f) lookX = -sin(((r - 0.12f) / 0.33f) * 2f * PI.toFloat())   // izquierda y derecha
-        if (r in 0.45f..0.7f) { yawn = sin(PI.toFloat() * (r - 0.45f) / 0.25f); squash = 1f + 0.05f * yawn }
     }
     val earTw = if (t > 0.78f && t < 0.88f && !reacting) sin((t - 0.78f) / 0.1f * 2f * PI.toFloat()) * 6f else 0f
 
-    withTransform({ translate(ox, oy); scale(u, u, Offset.Zero) }) {
+    withTransform({ translate(ox, oy); scale(u, u, Offset.Zero); rotate(spin, Offset(100f, 150f)) }) {
         // Confeti de fondo al celebrar
         if (pose == MascotPose.CELEBRATE) {
             for (i in 0 until 16) {
@@ -302,8 +413,8 @@ private fun DrawScope.drawKip(pose: MascotPose, t: Float, blink: Boolean, react:
             fillStroke(body, Brush.verticalGradient(listOf(BODY_TOP, BODY_BOT), 138f, 194f))
             armBody = body
             drawPath(path { moveTo(82f, 160f); cubicTo(82f, 150f, 118f, 150f, 118f, 160f); cubicTo(120f, 178f, 112f, 190f, 100f, 190f); cubicTo(88f, 190f, 80f, 178f, 82f, 160f); close() }, CREAM)
-            val armsUp = pose == MascotPose.CELEBRATE
-            val rightBusy = pose == MascotPose.WAVE || armsUp || pose == MascotPose.THINK || pose == MascotPose.TOOLS || pose == MascotPose.OOPS
+            val armsUp = pose == MascotPose.CELEBRATE || armMode == 1
+            val rightBusy = pose == MascotPose.WAVE || armsUp || pose == MascotPose.THINK || pose == MascotPose.TOOLS || pose == MascotPose.OOPS || armMode != 0
             val leftBusy = armsUp || pose == MascotPose.OOPS
             if (!leftBusy) { ovalLine(CREAM, LINE, 2.2f, 80f, 186f, 15f, 9f); line(Color(0xFFE8B58A), 1.6f, 76f, 184f, 76f, 189f); line(Color(0xFFE8B58A), 1.6f, 84f, 184f, 84f, 189f) }
             if (!rightBusy) { ovalLine(CREAM, LINE, 2.2f, 120f, 186f, 15f, 9f); line(Color(0xFFE8B58A), 1.6f, 116f, 184f, 116f, 189f); line(Color(0xFFE8B58A), 1.6f, 124f, 184f, 124f, 189f) }
@@ -341,7 +452,7 @@ private fun DrawScope.drawKip(pose: MascotPose, t: Float, blink: Boolean, react:
                 drawOval(Brush.radialGradient(listOf(Color(0xC0FF6FA8), Color(0x00FF6FA8)), Offset(152f, 128f), 15f), Offset(138f, 119f), Size(28f, 18f))
 
                 // Ojos
-                val wide = pose == MascotPose.OOPS
+                val wide = pose == MascotPose.OOPS || wideEyes
                 eye(68f, leftEye, lookX, lookY, if (wide) 4.4f else 6.2f)
                 eye(132f, rightEye, lookX, lookY, if (wide) 4.4f else 6.2f)
                 if (leftEye == Eye.OPEN) { bez(LASH, 2.4f, 52f, 94f, 49f, 91f, 47f, 88f, 45f, 85f); bez(LASH, 2.4f, 54f, 89f, 52f, 85f, 51f, 82f, 50f, 79f) }
@@ -356,7 +467,9 @@ private fun DrawScope.drawKip(pose: MascotPose, t: Float, blink: Boolean, react:
                         oval(Color(0xFF3A1020), 100f, 138f + h * 0.4f, 8f + 3f * yawn, h)
                         oval(Color(0xFFFF7BA5), 100f, 138f + h * 0.8f, 5f, h * 0.45f)
                     }
-                    pose == MascotPose.CELEBRATE || (reacting && pose != MascotPose.SLEEP) -> {
+                    surprise -> oval(Color(0xFF3A1020), 100f, 140f, 5f, 7f)
+                    smileSleep -> { line(mouthC, 2.4f, 100f, 132f, 100f, 135f); bez(mouthC, 2.6f, 88f, 137f, 92f, 146f, 108f, 146f, 112f, 137f) }
+                    pose == MascotPose.CELEBRATE || openMouth -> {
                         drawPath(path { moveTo(86f, 134f); cubicTo(90f, 154f, 110f, 154f, 114f, 134f); close() }, Color(0xFF3A1020))
                         oval(Color(0xFFFF7BA5), 100f, 146f, 7f, 4.2f)
                     }
@@ -379,7 +492,10 @@ private fun DrawScope.drawKip(pose: MascotPose, t: Float, blink: Boolean, react:
             }
 
             // Brazos según la pose (después de la cabeza para que se vean)
-            when (pose) {
+            if (armMode == 1) { val j = sin(react * 40f) * 2f; arm(78f, 160f, 54f, 108f + j); arm(122f, 160f, 146f, 108f - j) }
+            else if (armMode == 2) arm(122f, 160f, 110f, 136f)
+            else if (armMode == 3) arm(122f, 160f, 130f + sin(react * 50f) * 3f, 116f)
+            else when (pose) {
                 MascotPose.WAVE -> { val w = sin(ph * 2f) * 9f; arm(122f, 160f, 150f + w, 114f - abs(w) * 0.3f) }
                 MascotPose.CELEBRATE -> { arm(78f, 160f, 52f, 112f + bob * 0.2f); arm(122f, 160f, 148f, 112f + bob * 0.2f) }
                 MascotPose.THINK -> arm(122f, 160f, 112f, 140f)
@@ -419,6 +535,22 @@ private fun DrawScope.drawKip(pose: MascotPose, t: Float, blink: Boolean, react:
                 if (burst > 0f) { star4(Color(0xFFFFFFFF), 168f, 78f, 3f + 8f * burst); star4(Color(0xFFFF4FA3), 178f, 56f, 2f + 6f * burst); star4(Color(0xFFFFD60A), 150f, 66f, 2f + 5f * burst) }
             }
             else -> {}
+        }
+        // Particulas de las reacciones: corazones, globo de sueño, estornudo, sorpresa y ronquido
+        if (hearts > 0f) for (i in 0 until 4) {
+            val k = (hearts * 1.15f + i / 4f) % 1f
+            heart(70f + i * 22f + sin(k * 7f + i) * 8f, 70f - k * 56f, 5f + 4f * k, Color(0xFFFF4FA3), 1f - k)
+        }
+        if (dream > 0f) {
+            dot(WHITE, 138f, 74f, 3f * dream, 0.9f); dot(WHITE, 147f, 62f, 5f * dream, 0.9f)
+            oval(WHITE, 164f, 36f, 24f * dream, 19f * dream, 0.95f)
+            label(paint, emoji, 164f, 36f + 8f * dream, 24f * dream, INK)
+        }
+        if (puff > 0f) { star4(WHITE, 152f, 126f, 4f + 8f * puff); star4(Color(0xFFFFD60A), 164f, 112f, 3f + 6f * puff); star4(Color(0xFFFF4FA3), 148f, 104f, 2f + 5f * puff) }
+        if (surprise) label(paint, "!", 160f, 52f, 34f, Color(0xFFFFD60A))
+        if (snore) for (i in 0 until 4) {
+            val k = (react * 2.5f + i / 4f) % 1f
+            label(paint, "Z", 140f + k * 34f, 74f - k * 52f, 14f + i * 6f, Color(0xFFBFA8FF).copy(alpha = 1f - k * 0.85f))
         }
     }
 }

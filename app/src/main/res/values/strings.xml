@@ -1519,10 +1519,6 @@
     <string name="fx_color_vignette">Viñeta de color</string>
     <string name="fx_gradient_map">Mapa de degradado</string>
     <string name="fx_led_screen">Pantalla LED</string>
-    <string name="demo_notice_title">Proyecto demo</string>
-    <string name="demo_notice_body">Este proyecto combina muchos efectos, capas y vídeos a la vez, así que durante la reproducción en el editor es posible que se produzca algún corte. Para verlo con fluidez te recomendamos renderizarlo (exportarlo).</string>
-    <string name="demo_continue">Continuar</string>
-    <string name="demo_render">Renderizar</string>
     <string name="api_no_key_hint">Esta versión no incluye clave para este servicio. Consigue una gratis y pégala abajo.</string>
     <string name="api_site">Sitio web</string>
     <string name="api_get_key">Obtener clave (API)</string>
@@ -1579,7 +1575,7 @@
     <string name="stk_draw_path">Dibujar camino</string>
     <string name="stk_path_hint">Dibuja con el dedo por dónde se mueve</string>
     <string name="stk_path_done">Listo ✓</string>
-    <string name="home_hello">¡Hola! ¿Qué vamos a crear hoy?</string>
+    <string name="home_hello">ola k ase?</string>
     <string name="new_video">Nuevo vídeo</string>
     <string name="camera">Cámara</string>
     <string name="pro_mode">Modo Pro</string>

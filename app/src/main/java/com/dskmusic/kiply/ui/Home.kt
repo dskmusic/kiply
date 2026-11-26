@@ -351,6 +351,8 @@ fun HomeScreen(
                         }
                     }
                 }
+                // Con proyectos ya creados, Kip duerme debajo de la lista (se despierta si la tocas).
+                if (!projects.isNullOrEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { SleepingKip() }
             }
             if (busy) Box(Modifier.fillMaxSize().background(Color(0x88000000)), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         }
@@ -402,6 +404,7 @@ fun HomeScreen(
                 LazyVerticalGrid(GridCells.Adaptive(150.dp), Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(shown, key = { it.id }) { info -> ProjectCard(container, info, { showAll = false; onOpen(it) }, onChanged = { reload++ }, onError = { error = it }) }
+                    item(span = { GridItemSpan(maxLineSpan) }) { SleepingKip() }
                 }
                 }
             }
@@ -610,8 +613,19 @@ private fun AnimatedLogo(modifier: Modifier = Modifier) {
         label = "logoColor",
     )
     Row(verticalAlignment = Alignment.Bottom, modifier = modifier) {
-        Text("Kiply", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, color = color)
-        Spacer(Modifier.width(6.dp))
-        Text("by DSK", Modifier.padding(bottom = 4.dp), style = MaterialTheme.typography.titleSmall, color = color)
+        // Siempre en una línea: "Kiply" y "by DSK" no se parten aunque el hueco sea estrecho.
+        Text("Kiply", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = color, maxLines = 1, softWrap = false)
+        Spacer(Modifier.width(5.dp))
+        Text("by DSK", Modifier.padding(bottom = 3.dp), style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1, softWrap = false)
+    }
+}
+
+/** Kip durmiendo (toca para despertarla: reacciona al azar de varias maneras). */
+@Composable
+private fun SleepingKip() {
+    Box(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(72.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+            com.dskmusic.kiply.mascot.MascotView(com.dskmusic.kiply.mascot.MascotPose.SLEEP, Modifier.size(80.dp), interactive = true)
+        }
     }
 }
