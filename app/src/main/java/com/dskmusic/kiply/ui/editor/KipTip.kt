@@ -48,6 +48,7 @@ fun toolAccent(id: String): Color = when (id) {
     "audio", "voiceover", "volume", "audiofx" -> Color(0xFF19D3C5)
     "adjlayer", "filter", "adjust", "effects", "fxlayer" -> Color(0xFFFFB02E)
     "transform", "crop", "speed", "transition", "animation", "split", "dup" -> Color(0xFF3DA5FF)
+    "morph", "morphedit" -> Color(0xFFA3E635)
     else -> Color.Unspecified
 }
 

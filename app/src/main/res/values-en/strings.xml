@@ -1661,4 +1661,5 @@
     <string name="morph_hint_points">Tap to put a point on every photo, then drag it on each photo to the same spot (eye on eye). Drag any point to move it, face points too. Long-press one of yours to delete it. Your points: %1$d</string>
     <string name="morph_hint_frame">Pinch, rotate and drag to frame this photo.</string>
     <string name="morph_hold">Pause on each photo (steps)</string>
+    <string name="tool_clouds">Clouds</string>
 </resources>
