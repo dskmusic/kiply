@@ -29,3 +29,6 @@ Servicios online / Online services: Pexels, Pixabay, Unsplash, Coverr, GIPHY, KL
 Cada contenido conserva su licencia y autoria / Each item keeps its own license and attribution.
 
 Música de la demo (assets/demo/demo_music.wav): composición sintetizada por el propio proyecto (generar_musica_demo.py), sin licencias de terceros.
+
+
+Shape library (assets/wordart/shapes.json): Phosphor Icons (MIT), Tabler Icons (MIT), Lucide (ISC), Material Symbols (Apache 2.0).

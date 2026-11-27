@@ -49,6 +49,7 @@ class KiplyApp : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         ErrorLog.init(this)
+        com.dskmusic.kiply.engine.ShapeLib.init(this)
         Fonts.init(this)
         Thumbs.init(this)
         com.dskmusic.kiply.data.Storage.init(this)

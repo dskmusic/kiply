@@ -1661,4 +1661,5 @@
     <string name="morph_hint_points">Toca para poner un punto en todas las fotos y arrástralo en cada una hasta el mismo sitio (ojo con ojo). Arrastra cualquier punto para moverlo, también los de la cara. Mantén pulsado uno tuyo para borrarlo. Tus puntos: %1$d</string>
     <string name="morph_hint_frame">Pellizca, gira y arrastra para encuadrar esta foto.</string>
     <string name="morph_hold">Pausa en cada foto (pasos)</string>
+    <string name="tool_clouds">Nubes</string>
 </resources>

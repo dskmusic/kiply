@@ -189,17 +189,7 @@ fun StickersPanel(vm: EditorViewModel, selected: Clip?, pick: (PickRequest) -> U
             Text(stringResource(R.string.sticker_online_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         else -> {
-            val tint = MaterialTheme.colorScheme.onSurface
-            FlowRow(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (s in Shapes.all) {
-                    val path = remember(s.id) { android.graphics.Path().also { s.build(it) }.asComposePath() }
-                    Canvas(Modifier.size(46.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest).clickable { vm.addSticker(StickerType.SHAPE, s.id) }.padding(8.dp)) {
-                        scale(size.width, size.height, pivot = Offset.Zero) {
-                            if (s.stroke) drawPath(path, tint, style = Stroke(0.08f)) else drawPath(path, tint)
-                        }
-                    }
-                }
-            }
+            ShapePicker(MaterialTheme.colorScheme.onSurface) { vm.addSticker(StickerType.SHAPE, it) }
         }
     }
 }
